@@ -642,6 +642,13 @@ body.sl-org-on{overflow:hidden}
 .nav-sec.sep-top { margin-top: 0.875rem; padding-top: 0.75rem; border-top: 0.0625rem solid var(--hairline); }
 #navSchoolSec { margin-bottom: 0.875rem; padding-bottom: 0.75rem; border-bottom: 0.0625rem solid var(--hairline); }
 .nav-sec-label { font-size: 0.6875rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); opacity: 0.85; padding: 0 0.875rem 0.25rem; }
+/* 8.87: cada parte do menu recolhe ao tocar no título (fica guardado no aparelho, jp_nav_sec_v1) */
+button.nav-sec-label { display: flex; justify-content: space-between; align-items: center; width: 100%; background: transparent; border: 0; cursor: pointer; font-family: inherit; text-align: left; padding-top: 0.25rem; border-radius: var(--radius-pill); }
+button.nav-sec-label:hover { opacity: 1; }
+button.nav-sec-label .chevron { order: 2; font-size: 0.6875rem; color: var(--muted); transition: transform 0.25s var(--ease-out); }
+.nav-sec.sec-collapsed > :not(.nav-sec-label) { display: none !important; }
+.nav-sec.sec-collapsed > .nav-sec-label .chevron { transform: rotate(-90deg); }
+.nav-sec.sec-collapsed:has(.nav-item.active) > .nav-sec-label::after { content: ""; width: 0.375rem; height: 0.375rem; border-radius: 50%; background: var(--accent); margin-left: auto; margin-right: 0.5rem; }
 .nav-group-title {
   display: flex; justify-content: space-between; align-items: center; width: 100%;
   background: transparent; border: 0.0625rem solid transparent; color: var(--text-2); padding: 0.75rem 0.875rem; border-radius:var(--radius-pill);
@@ -943,6 +950,18 @@ body.lead-open #authGate,body.lead-open #onboardingGate{display:none!important}
 .history-actions{display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:center;gap:0.5rem;margin-top:0.75rem}
 .history-actions .save,.history-actions .cancel{padding:0.5625rem 1.125rem;font-size:0.8125rem}
 .history-freq-hint{margin:0 0.125rem 0.875rem}
+/* 8.87: topo do histórico, títulos dos meses e formulários dentro do cartão */
+.history-tools{display:flex;flex-direction:column;gap:0.625rem;margin-bottom:0.875rem}
+.history-tools .history-add-btn{align-self:flex-start}
+.history-filter{margin:0}
+.history-month{display:flex;justify-content:space-between;align-items:baseline;gap:0.5rem;margin:1.125rem 0.125rem 0.5rem;font-size:0.75rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--accent)}
+.history-month span{font-size:0.6875rem;font-weight:600;letter-spacing:0;text-transform:none;color:var(--muted)}
+.history-inline-form{background:var(--glass-inset);border:0.0625rem solid var(--hairline);border-radius:var(--radius-md);padding:0.75rem;margin-top:0.5rem}
+.history-inline-row{display:flex;gap:0.625rem;margin-top:0.5rem}
+.history-inline-row .field{flex:1;margin:0}
+.history-inline-row .field:first-child{flex:1.4}
+.history-inline-msg{font-size:0.75rem;color:var(--orange);margin-top:0.375rem}
+.history-inline-msg:empty{display:none}
 .lesson-notes{display:grid;gap:0.5rem;margin-top:0.75rem}
 .lesson-note,.prev-homework{font-size:0.8125rem;color:var(--text-2);line-height:1.45;white-space:pre-wrap;overflow-wrap:break-word}
 .lesson-note-label{display:block;font-size:0.625rem;font-weight:750;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin-bottom:0.125rem;white-space:normal}
@@ -3148,7 +3167,7 @@ body.pdf-open{overflow:hidden}
 <div class="side-logo"><svg class="brand-owl side-owl" viewBox="0 0 614 880" aria-hidden="true"><use href="#brand-owl"/></svg><img class="side-logo-img" src="icons/logo-text.png" alt="Hi Teacher"></div>
 <div class="nav">
 <div class="nav-sec" id="navSchoolSec" style="display:none">
-<div class="nav-sec-label">Escola</div>
+<button type="button" class="nav-sec-label" data-sec="school" onclick="toggleNavSec(this)" aria-expanded="true"><span>Escola</span><span class="chevron">▾</span></button>
 <button class="nav-item" data-page="school"><span class="nav-item-row"><svg class="nav-icon" viewBox="0 0 24 24"><use href="#icon-home"/></svg>Início</span></button>
 <button class="nav-item" data-page="schoolTeam"><span class="nav-item-row"><svg class="nav-icon" viewBox="0 0 24 24"><use href="#icon-user"/></svg>Professores<span class="nav-badge" id="navSchoolBadge" style="display:none"></span></span></button>
 <div class="nav-group collapsed">
@@ -3166,7 +3185,7 @@ body.pdf-open{overflow:hidden}
 </div>
 
 <div class="nav-sec">
-<div class="nav-sec-label">Professor</div>
+<button type="button" class="nav-sec-label" data-sec="teacher" onclick="toggleNavSec(this)" aria-expanded="true"><span>Professor</span><span class="chevron">▾</span></button>
 <button class="nav-item active" data-page="home"><span class="nav-item-row"><svg class="nav-icon" viewBox="0 0 24 24"><use href="#icon-home"/></svg>Início</span></button>
 <button class="nav-item" data-page="agenda"><span class="nav-item-row"><svg class="nav-icon" viewBox="0 0 24 24"><use href="#icon-calendar"/></svg>Agenda</span></button>
 <button class="nav-item" data-page="goals"><span class="nav-item-row"><svg class="nav-icon" viewBox="0 0 24 24"><use href="#icon-target"/></svg>Metas</span></button>
@@ -3209,7 +3228,7 @@ body.pdf-open{overflow:hidden}
 </div>
 
 <div class="nav-sec sep-top">
-<div class="nav-sec-label">App do aluno</div>
+<button type="button" class="nav-sec-label" data-sec="stuapp" onclick="toggleNavSec(this)" aria-expanded="true"><span>App do aluno</span><span class="chevron">▾</span></button>
 <button class="nav-item" data-page="studentApp"><span class="nav-item-row"><svg class="nav-icon" viewBox="0 0 24 24"><use href="#icon-lock"/></svg>Liberar no app</span></button>
 <button class="nav-item" id="navFall"><span class="nav-item-row"><svg class="nav-icon" viewBox="0 0 24 24"><use href="#icon-music"/></svg>Tocar junto</span></button>
 <button class="nav-item" data-page="announcements"><span class="nav-item-row"><svg class="nav-icon" viewBox="0 0 24 24"><use href="#icon-bell"/></svg>Avisos para os alunos</span></button>
@@ -4134,7 +4153,7 @@ const supabaseClient = (typeof supabase !== "undefined" && SUPABASE_CONFIGURED)
 // Todas as chaves do localStorage que guardam dados do app (as mesmas sincronizadas na nuvem).
 const CLOUD_SYNC_KEYS = ["jp_students_v5","jp_settings_v1","jp_earnings_v3","jp_student_counts_v1","jp_agenda_events_v1","jp_feedback_v1","jp_lesson_plans_v5","jp_goals_v1"];
 // Constantes usadas já na primeira renderização (ficam aqui em cima por causa da ordem de carga).
-const APP_VERSION = "8.86";
+const APP_VERSION = "8.87";
 // Idioma (8.42): troca entre português e inglês e recarrega. Fica guardado neste aparelho.
 function langSwitchLabel(){ return APP_LANG === "en" ? "🌐 Mudar para português" : "🌐 Switch to English"; }
 function langSwitch(){
@@ -13081,6 +13100,7 @@ return (sum / count).toFixed(1);
 function openHistoryModal(studentId) {
 const student = students.find(s => s.id === studentId);
 if (!student) return;
+historyFilter = "all";
 document.getElementById('modalStudentName').textContent = student.name;
 renderHistoryContent(student);
 document.getElementById('historyModal').style.display = 'flex';
@@ -13331,13 +13351,19 @@ return "Reposição pendente: marque a data no Início";
 }
 
 // Histórico do aluno: cada aula da linha do tempo vira um cartão com o estado dela.
+// 8.87: filtro do histórico (todas / dadas / sem aula / fora do horário); volta pra "todas" ao abrir.
+let historyFilter = "all";
+const HISTORY_FILTERS = [["all","Todas"],["given","Dadas"],["noclass","Sem aula"],["extra","Fora do horário"]];
+function historyKind(l){ return isNoClass(l) ? "noclass" : "given"; }
+function historyMatches(l, f){ return f === "all" || (f === "extra" ? !!l.makeupId : historyKind(l) === f); }
 function renderHistoryContent(student) {
 const contentContainer = document.getElementById('modalHistoryContent');
 contentContainer.innerHTML = '';
 const timeline = getStudentTimeline(student);
+historyToolsHTML(contentContainer, student, timeline);
 
 if (timeline.length === 0) {
-contentContainer.innerHTML = `<div class="empty">Este aluno ainda não possui aulas no histórico.</div>`;
+contentContainer.insertAdjacentHTML("beforeend", `<div class="empty">Este aluno ainda não possui aulas no histórico.</div>`);
 return;
 }
 const freq = getEvalFrequency(student);
@@ -13351,10 +13377,186 @@ if (currentPage === "evaluation") renderEvaluation();
 if (currentPage === "home") renderHome();
 if (currentPage === "students") renderStudents();
 };
-timeline.forEach(lesson => contentContainer.appendChild(buildHistoryItem(student, lesson, rerender)));
+const shown = timeline.filter(l => historyMatches(l, historyFilter));
+if (!shown.length) contentContainer.insertAdjacentHTML("beforeend", `<div class="empty">Nenhuma aula desse tipo no histórico.</div>`);
+// Um título por mês, com quantas aulas foram dadas nele.
+let lastMonth = "";
+shown.forEach(lesson => {
+const ym = isoFromBr(lesson.date).slice(0,7);
+if (ym !== lastMonth) {
+lastMonth = ym;
+const n = timeline.filter(l => isoFromBr(l.date).slice(0,7) === ym && !isNoClass(l)).length;
+const [y, mo] = ym.split("-").map(Number);
+contentContainer.insertAdjacentHTML("beforeend", `<div class="history-month">${agendaMonthNamesFull[mo-1]} ${y}<span>${n === 1 ? "1 aula dada" : n + " aulas dadas"}</span></div>`);
+}
+contentContainer.appendChild(buildHistoryItem(student, lesson, rerender));
+});
+}
+// Topo do histórico (8.87): "+ Aula que não foi anotada" e o filtro por tipo.
+function historyToolsHTML(box, student, timeline){
+const count = (f) => timeline.filter(l => historyMatches(l, f)).length;
+const wrap = document.createElement("div");
+wrap.className = "history-tools";
+wrap.innerHTML = `<button type="button" class="btn-historico history-add-btn">+ Aula que não foi anotada</button>
+<div class="history-add-slot"></div>
+${timeline.length ? `<div class="reason-chips history-filter">${HISTORY_FILTERS.map(([k, label]) => `<button type="button" class="filter-chip${historyFilter === k ? " selected" : ""}" data-hf="${k}">${hiTr(label)} (${count(k)})</button>`).join("")}</div>` : ""}`;
+wrap.querySelectorAll("[data-hf]").forEach(b => b.onclick = () => { historyFilter = b.dataset.hf; renderHistoryContent(student); });
+wrap.querySelector(".history-add-btn").onclick = () => {
+const slot = wrap.querySelector(".history-add-slot");
+if (slot.firstChild) { slot.innerHTML = ""; return; }
+slot.appendChild(buildAddPastLesson(student));
+};
+box.appendChild(wrap);
+}
+function flashHistoryLesson(key){
+const el = document.querySelector(`#modalHistoryContent [data-lesson-key="${key}"]`);
+if (!el) return;
+el.scrollIntoView({ block: "center" });
+el.classList.add("lesson-flash");
+setTimeout(() => el.classList.remove("lesson-flash"), 1800);
+}
+function newMakeupId(){ return "mk" + Date.now().toString(36) + Math.random().toString(36).slice(2,6); }
+// Aula que aconteceu e não ficou no histórico: entra como aula extra já dada naquele dia
+// (kind "single", addedLater). Dia de aula normal que ficou "sem aula" automático vira dada.
+function buildAddPastLesson(student){
+const todayIso = isoOf(new Date());
+const f = document.createElement("div");
+f.className = "history-inline-form";
+f.innerHTML = `<div class="field-hint">Aula que aconteceu e ficou fora do histórico (ou antes do "Começar histórico em"). Entra como aula dada; depois dá para anotar ou avaliar.</div>
+<div class="history-inline-row"><div class="field"><label>Data</label><input type="date" class="hadd-date" max="${todayIso}"></div><div class="field"><label>Horário</label><input type="time" class="hadd-time" value="${escapeHtml(student.time || "")}"></div></div>
+<div class="history-inline-msg"></div>
+<div class="history-actions"><button type="button" class="cancel hadd-cancel">Cancelar</button><button type="button" class="save hadd-save">Adicionar aula</button></div>`;
+const msg = f.querySelector(".history-inline-msg");
+const dateEl = f.querySelector(".hadd-date");
+dateEl.onchange = () => {
+const iso = dateEl.value;
+if (iso && isRegularLessonDate(student, dateFromIso(iso))) f.querySelector(".hadd-time").value = getStudentTimeFor(student, dateFromIso(iso).getDay());
+msg.innerHTML = "";
+};
+f.querySelector(".hadd-cancel").onclick = () => f.remove();
+const create = () => {
+const iso = dateEl.value, time = f.querySelector(".hadd-time").value;
+const m = { id: newMakeupId(), kind:"single", status:"scheduled", date: iso, addedLater: true };
+if (time) m.time = time;
+(student.makeups ??= []).push(m);
+saveStudents();
+refreshAfterLessonChange(student);
+flashHistoryLesson(`${brOf(dateFromIso(iso))}|${m.id}`);
+};
+f.querySelector(".hadd-save").onclick = () => {
+const iso = dateEl.value;
+if (!iso) { msg.textContent = "Escolha a data da aula."; return; }
+if (iso > todayIso) { msg.textContent = "Essa data ainda não chegou. Para marcar uma aula no futuro, use \"+ Marcar aula extra\" na ficha do aluno."; return; }
+const br = brOf(dateFromIso(iso));
+const same = getStudentTimeline(student).find(l => l.date === br && !l.makeupId);
+if (same && same.auto) { upsertLessonRecord(student, same, { status:"given" }); saveStudents(); refreshAfterLessonChange(student); flashHistoryLesson(`${br}|`); return; }
+if (same && msg.dataset.ok !== iso) {
+msg.dataset.ok = iso;
+msg.innerHTML = isNoClass(same)
+? `Nesse dia já está anotado "${escapeHtml(noClassNote(student, same))}". Se a aula aconteceu, toque em "Desfazer" nesse dia. Para pôr outra aula no mesmo dia, toque em "Adicionar aula" de novo.`
+: `Esse dia já tem aula no histórico. Para pôr mais uma aula no mesmo dia, toque em "Adicionar aula" de novo.`;
+return;
+}
+create();
+};
+return f;
+}
+// "Mudar dia" (8.87): passa a aula para outro dia levando anotações e avaliação. Aula do dia
+// fixo fica "Remarcada" no dia antigo (o "Desfazer" de sempre volta atrás); aula extra ou
+// reposição só troca de data.
+function moveHistoryLesson(student, lesson, iso, time){
+const newBr = brOf(dateFromIso(iso));
+const note = getLessonNote(student, lesson);
+if (lesson.makeupId) {
+const m = (student.makeups || []).find(x => x.id === lesson.makeupId);
+if (!m) return null;
+m.date = iso;
+if (time) m.time = time; else delete m.time;
+const rec = (student.lessons || []).find(l => l.makeupId === m.id);
+if (rec) rec.date = newBr;
+if (note) { setLessonNote(student, lesson.date, m.id, ""); setLessonNote(student, newBr, m.id, note); }
+saveStudents();
+return m;
+}
+const rec = !lesson.virtual && (student.lessons || []).includes(lesson) ? lesson : null;
+let carry = null;
+if (rec) {
+carry = { ...rec };
+["date","makeupId","reason","makeupCreated","virtual"].forEach(k => delete carry[k]);
+Object.keys(rec).forEach(k => { if (k !== "date") delete rec[k]; });
+}
+const m = rescheduleLesson(student, rec || { date: lesson.date, virtual: true }, iso, time);
+if (carry && Object.keys(carry).length) student.lessons.push({ date: newBr, makeupId: m.id, ...carry });
+if (note) { setLessonNote(student, lesson.date, "", ""); setLessonNote(student, newBr, m.id, note); }
+saveStudents();
+return m;
+}
+function attachMoveButton(div, student, lesson, rerender){
+const acts = div.querySelector(".history-actions");
+if (!acts) return;
+const btn = document.createElement("button");
+btn.type = "button";
+btn.className = "btn-edit-toggle btn-subtle btn-move-day";
+btn.textContent = "Mudar dia";
+acts.insertBefore(btn, acts.firstChild);
+btn.onclick = () => {
+const slot = div.querySelector(".reason-slot");
+if (slot.querySelector(".history-move-form")) { slot.innerHTML = ""; return; }
+slot.innerHTML = "";
+const f = document.createElement("div");
+f.className = "history-inline-form history-move-form";
+f.innerHTML = `<div class="field-hint">${lesson.makeupId ? "A aula muda de data, com as anotações e a avaliação." : "A aula passa para o novo dia com as anotações e a avaliação. No dia antigo fica \"Remarcada\" (o \"Desfazer\" de lá volta atrás)."}</div>
+<div class="history-inline-row"><div class="field"><label>Novo dia</label><input type="date" class="hmove-date"></div><div class="field"><label>Horário</label><input type="time" class="hmove-time" value="${escapeHtml(lessonTimeOf(student, lesson) || "")}"></div></div>
+<div class="history-inline-msg"></div>
+<div class="history-actions"><button type="button" class="cancel hmove-cancel">Cancelar</button><button type="button" class="save hmove-save">Salvar novo dia</button></div>`;
+slot.appendChild(f);
+f.querySelector(".hmove-cancel").onclick = () => { slot.innerHTML = ""; };
+f.querySelector(".hmove-save").onclick = () => {
+const iso = f.querySelector(".hmove-date").value, time = f.querySelector(".hmove-time").value;
+if (!iso) { f.querySelector(".history-inline-msg").textContent = "Escolha o novo dia."; return; }
+if (iso === isoFromBr(lesson.date) && !lesson.makeupId) { f.querySelector(".history-inline-msg").textContent = "Escolha um dia diferente do atual."; return; }
+const m = moveHistoryLesson(student, lesson, iso, time);
+if (!m) return;
+rerender();
+refreshAfterLessonChange(student);
+flashHistoryLesson(`${brOf(dateFromIso(iso))}|${m.id}`);
+if (iso >= isoOf(new Date())) offerLessonMessage(student, m);
+};
+};
+}
+// "Apagar aula" (8.87): só aula extra avulsa (marcada à mão ou anotada depois), que não tem dia
+// fixo pra onde voltar. Leva junto as anotações e a avaliação dela.
+function attachDeleteExtraButton(div, student, lesson, rerender){
+const m = lesson.makeupId && (student.makeups || []).find(x => x.id === lesson.makeupId);
+if (!m || m.kind !== "single") return;
+const acts = div.querySelector(".history-actions");
+if (!acts) return;
+const btn = document.createElement("button");
+btn.type = "button";
+btn.className = "btn-edit-toggle btn-subtle btn-del-extra";
+btn.textContent = "Apagar aula";
+acts.insertBefore(btn, acts.firstChild);
+btn.onclick = () => {
+const body = document.createElement("div");
+body.innerHTML = `<div class="undo-q-title">Apagar a aula extra de ${escapeHtml(lesson.date)}? As anotações e a avaliação dela também saem.</div>`;
+openQuickModal("Apagar aula", `${student.name}`, body, () => {
+closeQuickModal();
+student.makeups = (student.makeups || []).filter(x => x !== m);
+student.lessons = (student.lessons || []).filter(l => l.makeupId !== m.id);
+setLessonNote(student, lesson.date, m.id, "");
+saveStudents();
+rerender();
+refreshAfterLessonChange(student);
+}, "Voltar", "Apagar");
+};
 }
 
 function buildHistoryItem(student, lesson, rerender){
+const div = buildHistoryItemBase(student, lesson, rerender);
+if (!isNoClass(lesson)) { try { attachMoveButton(div, student, lesson, rerender); attachDeleteExtraButton(div, student, lesson, rerender); } catch(e) {} }
+return div;
+}
+function buildHistoryItemBase(student, lesson, rerender){
 const div = document.createElement('div');
 div.className = 'lesson-card-item';
 div.dataset.lessonKey = `${lesson.date}|${lesson.makeupId || ""}`;
@@ -13450,7 +13652,8 @@ const btn = div.querySelector('.btn-noclass');
 if (!btn) return;
 btn.onclick = () => {
 const slot = div.querySelector('.reason-slot');
-if (slot.firstChild) { slot.innerHTML = ""; return; }
+if (slot.firstChild && !slot.querySelector('.history-move-form')) { slot.innerHTML = ""; return; }
+slot.innerHTML = "";
 const time = lessonTimeOf(student, lesson);
 const targets = [{ student, entry: lesson, time, phase: "after" }];
 slot.appendChild(buildReasonPicker((reason, mk) => {
@@ -18703,6 +18906,23 @@ let currentPage = sessGet("jp_active_page") || "home";
 if (currentPage === "tests") currentPage = "home"; // página de testes removida (8.16)
 
 var SCHOOL_PAGES = ["school", "schoolTeam", "schoolMoney", "schoolQty", "schoolStats", "schoolNotices"];
+// 8.87: recolher/abrir uma parte inteira do menu (Escola, Professor, App do aluno).
+function navSecState(){ try { return JSON.parse(localStorage.getItem("jp_nav_sec_v1") || "{}") || {}; } catch(e) { return {}; } }
+function applyNavSec(){
+const st = navSecState();
+document.querySelectorAll("#sidebar .nav-sec-label[data-sec]").forEach(b => {
+const closed = !!st[b.dataset.sec];
+b.parentElement.classList.toggle("sec-collapsed", closed);
+b.setAttribute("aria-expanded", String(!closed));
+});
+}
+function toggleNavSec(btn){
+const st = navSecState(), k = btn.dataset.sec;
+if (st[k]) delete st[k]; else st[k] = true;
+try { localStorage.setItem("jp_nav_sec_v1", JSON.stringify(st)); } catch(e) {}
+applyNavSec();
+}
+try { applyNavSec(); } catch(e) {}
 function toggleNavGroup(btn) {
 const group = btn.closest(".nav-group");
 group.classList.toggle("collapsed");

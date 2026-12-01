@@ -90,6 +90,54 @@ async function page(browser, url, { session = false, seed = true } = {}) {
       check(r.stays, "8.44: \"Dados diferentes\" não fecha tocando fora");
       check(!errs.length, "8.44: nenhum erro" + (errs.length ? " → " + errs[0] : ""));
       await p.close(); }
+    // 2c. 8.87: recolher partes do menu; histórico com aula esquecida, mudar dia e apagar
+    { const { p, errs } = await page(browser, base);
+      const r = await p.evaluate(() => {
+        const out = {};
+        hideAuthGate();
+        const lab = document.querySelector('#sidebar .nav-sec-label[data-sec="teacher"]');
+        lab.click();
+        out.closed = lab.parentElement.classList.contains("sec-collapsed") && getComputedStyle(lab.parentElement.querySelector('[data-page="agenda"]')).display === "none";
+        out.saved = JSON.parse(localStorage.getItem("jp_nav_sec_v1")).teacher === true;
+        lab.click();
+        out.open = !lab.parentElement.classList.contains("sec-collapsed");
+        const s = students[0];
+        s.trackingSince = "2026-11-01";
+        openHistoryModal(s.id);
+        document.querySelector("#modalHistoryContent .history-add-btn").click();
+        const f = document.querySelector("#modalHistoryContent .history-inline-form");
+        f.querySelector(".hadd-date").value = "2026-10-20"; f.querySelector(".hadd-date").onchange();
+        f.querySelector(".hadd-save").click();
+        const m = s.makeups.find(x => x.addedLater);
+        out.added = !!m && m.date === "2026-10-20" && getStudentTimeline(s).some(l => l.makeupId === m.id && l.date === "20/10/2026");
+        // mudar dia da aula esquecida, com anotações
+        const e = getStudentTimeline(s).find(l => l.makeupId === m.id);
+        upsertLessonRecord(s, e, { status: "given", taught: "Escalas" });
+        moveHistoryLesson(s, (s.lessons.find(l => l.makeupId === m.id)), "2026-10-22", "15:00");
+        out.movedExtra = m.date === "2026-10-22" && s.lessons.find(l => l.makeupId === m.id).date === "22/10/2026";
+        // mudar dia de aula do dia fixo leva as anotações
+        const reg = getStudentTimeline(s).find(l => !l.makeupId && !isNoClass(l));
+        if (reg) {
+          const rec = upsertLessonRecord(s, reg, { status: "given", homework: "Tocar" });
+          const nm = moveHistoryLesson(s, rec, "2026-11-29", "10:00");
+          const moved = s.lessons.find(l => l.makeupId === nm.id);
+          out.movedReg = rec.status === "noclass" && rec.reason === "rescheduled" && !rec.homework && moved && moved.homework === "Tocar";
+        } else out.movedReg = "sem aula";
+        renderHistoryContent(s);
+        out.filter = document.querySelectorAll("#modalHistoryContent [data-hf]").length === 4 && !!document.querySelector("#modalHistoryContent .history-month");
+        document.querySelector('#modalHistoryContent [data-hf="extra"]').click();
+        out.onlyExtra = [...document.querySelectorAll("#modalHistoryContent .lesson-card-item")].every(x => !x.dataset.lessonKey.endsWith("|"));
+        const del = document.querySelector("#modalHistoryContent .btn-del-extra");
+        out.hasDel = !!del;
+        return out;
+      });
+      check(r.closed && r.saved && r.open, "8.87: Professor recolhe e abre no menu");
+      check(r.added, "8.87: aula esquecida entra no histórico");
+      check(r.movedExtra, "8.87: mudar dia da aula extra leva as anotações");
+      check(r.movedReg === true || r.movedReg === "sem aula", "8.87: mudar dia da aula fixa deixa Remarcada e leva as anotações");
+      check(r.filter && r.onlyExtra && r.hasDel, "8.87: histórico por mês, filtro e apagar aula extra");
+      check(!errs.length, "8.87: nenhum erro" + (errs.length ? " → " + errs[0] : ""));
+      await p.close(); }
     // 3. Planos
     { const { p, errs } = await page(browser, base);
       const today = new Date().toISOString().slice(0, 10);
