@@ -4483,5 +4483,17 @@
 "Escolha o novo dia.": "Choose the new day.",
 "Escolha um dia diferente do atual.": "Choose a day different from the current one.",
 "Apagar aula": "Delete lesson",
-"Apagar a aula extra de {0}? As anotações e a avaliação dela também saem.": "Delete the extra lesson on {0}? Its notes and rating will be removed too."
+"Apagar a aula extra de {0}? As anotações e a avaliação dela também saem.": "Delete the extra lesson on {0}? Its notes and rating will be removed too.",
+"Aula: {0}": "Lesson: {0}",
+"Vincular a aulas do Organizador": "Link to Lesson Organizer lessons",
+"Mostrar a barra de ferramentas": "Show the toolbar",
+"▶ Slides": "▶ Slides",
+"Vincular slides": "Link slides",
+"Nenhuma apresentação ligada a esta aula.": "No presentation linked to this lesson.",
+"Apresentação que não está neste aparelho": "Presentation not on this device",
+"Os slides ficam guardados só no aparelho onde foram postos.": "Slides are stored only on the device where they were added.",
+"Nenhuma apresentação neste aparelho. Ponha o PDF ou as fotos em Aulas → Slides da aula.": "No presentations on this device. Add the PDF or photos in Lessons → Lesson slides.",
+"Nenhuma aula no Organizador de Aulas ainda.": "No lessons in the Lesson Organizer yet.",
+"Vincular a aulas": "Link to lessons",
+"Na aula do Organizador aparece o botão para apresentar estes slides.": "The Organizer lesson will show a button to present these slides."
 }

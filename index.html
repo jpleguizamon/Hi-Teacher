@@ -460,6 +460,14 @@ body.sl-org-on{overflow:hidden}
 .slide-show.tool-pen .slide-stage{cursor:crosshair}
 .slide-bar{position:absolute;left:50%;bottom:0.75rem;transform:translateX(-50%);display:flex;align-items:center;gap:0.25rem;padding:0.375rem;border-radius:999px;background:rgba(20,24,36,.88);border:1px solid rgba(79,125,255,.35);max-width:calc(100% - 1.5rem);overflow-x:auto;transition:opacity .3s}
 .slide-show.idle .slide-bar{opacity:0;pointer-events:none}
+/* 8.88: setinha discreta embaixo (barra escondida) e setas no topo (só com laser) */
+.slide-up{position:absolute;left:50%;bottom:0.375rem;transform:translateX(-50%);width:2.75rem;height:1.75rem;border:0;border-radius:999px;background:rgba(255,255,255,.06);color:rgba(234,240,255,.45);font-size:0.75rem;cursor:pointer;opacity:0;pointer-events:none;transition:opacity .3s}
+.slide-show.idle .slide-up{opacity:1;pointer-events:auto}
+.slide-up:hover{background:rgba(255,255,255,.14);color:#EAF0FF}
+.slide-topnav{position:absolute;top:0.5rem;left:0;right:0;display:none;justify-content:space-between;padding:0 0.5rem;pointer-events:none}
+.slide-show.tool-laser .slide-topnav{display:flex}
+.slide-topnav button{pointer-events:auto;width:2.5rem;height:2.5rem;border:0;border-radius:999px;background:rgba(255,255,255,.05);color:rgba(234,240,255,.4);font-size:1.375rem;line-height:1;cursor:pointer}
+.slide-topnav button:hover{background:rgba(255,255,255,.14);color:#EAF0FF}
 .slide-bar button{background:transparent;border:0;color:#EAF0FF;font:600 0.8125rem var(--font-body,inherit);padding:0.5rem 0.75rem;border-radius:999px;white-space:nowrap;cursor:pointer}
 .slide-bar button:hover{background:rgba(255,255,255,.08)}
 .slide-bar button.on{background:#4F7DFF;color:#fff}
@@ -1323,6 +1331,14 @@ body.lead-open #authGate,body.lead-open #onboardingGate{display:none!important}
 .planr-sec+.planr-sec{margin-top:1.25rem;padding-top:1.25rem;border-top:0.0625rem solid var(--hairline)}
 .planr-sec h3{font-size:0.6875rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--accent);margin:0 0 0.5rem}
 .planr-sec .btn-historico{margin-top:0.75rem}
+.planr-slides{display:flex;flex-direction:column;gap:0.5rem}
+.planr-slide-row{display:flex;align-items:center;justify-content:space-between;gap:0.625rem;padding:0.5rem 0.625rem;border-radius:var(--radius-sm);background:var(--glass-inset);border:0.0625rem solid var(--hairline)}
+.planr-slide-row span{display:flex;flex-direction:column;min-width:0}
+.planr-slide-row b{font-size:0.875rem;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.planr-slide-row small{font-size:0.75rem;color:var(--muted)}
+.planr-slide-row .btn-historico{margin:0;flex:none}
+.planr-slide-row.is-missing b{color:var(--muted)}
+.slide-card-plan{color:var(--accent);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .planr-notes{white-space:pre-wrap;word-break:break-word;font-size:0.875rem;line-height:1.55;color:var(--text)}
 .planr-links{display:flex;flex-direction:column;gap:0.375rem}
 .planr-links a{display:flex;align-items:center;gap:0.5rem;padding:0.5rem 0.75rem;border-radius:var(--radius-sm);background:var(--glass-inset);border:0.0625rem solid var(--glass-border-soft);color:var(--accent);font-size:0.8125rem;font-weight:600;text-decoration:none;min-width:0}
@@ -4153,7 +4169,7 @@ const supabaseClient = (typeof supabase !== "undefined" && SUPABASE_CONFIGURED)
 // Todas as chaves do localStorage que guardam dados do app (as mesmas sincronizadas na nuvem).
 const CLOUD_SYNC_KEYS = ["jp_students_v5","jp_settings_v1","jp_earnings_v3","jp_student_counts_v1","jp_agenda_events_v1","jp_feedback_v1","jp_lesson_plans_v5","jp_goals_v1"];
 // Constantes usadas já na primeira renderização (ficam aqui em cima por causa da ordem de carga).
-const APP_VERSION = "8.87";
+const APP_VERSION = "8.88";
 // Idioma (8.42): troca entre português e inglês e recarrega. Fica guardado neste aparelho.
 function langSwitchLabel(){ return APP_LANG === "en" ? "🌐 Mudar para português" : "🌐 Switch to English"; }
 function langSwitch(){
@@ -8743,7 +8759,7 @@ const u = d.pages[0] ? URL.createObjectURL(d.pages[0]) : ""; if (u) slidesUrls.p
 const n = d.pages.length, at = slidesPos(d.id);
 return `<div class="lesson-card slide-card${n > 1 ? " stacked" : ""}" data-sl-open="${d.id}" role="button" tabindex="0" aria-label="Abrir ${escapeHtml(d.title)}">
 <div class="lesson-img-wrap slide-cover"><img src="${u}" class="lesson-img" loading="lazy" alt=""><button type="button" class="slide-play" data-sl-play="${d.id}" aria-label="Apresentar ${escapeHtml(d.title)}">▶</button></div>
-<div class="slide-card-foot"><div class="slide-card-txt"><div class="slide-card-title">${escapeHtml(d.title)}</div><div class="slide-card-sub">${n === 1 ? "1 slide" : `${n} slides`}${at ? ` · parou no ${at + 1}` : ""}</div></div><button type="button" class="slide-more" data-sl-more="${d.id}" aria-label="Mais opções">⋯</button></div>
+<div class="slide-card-foot"><div class="slide-card-txt"><div class="slide-card-title">${escapeHtml(d.title)}</div><div class="slide-card-sub">${n === 1 ? "1 slide" : `${n} slides`}${at ? ` · parou no ${at + 1}` : ""}</div>${(() => { const ps = plansWithDeck(d.id); return ps.length ? `<div class="slide-card-sub slide-card-plan">Aula: ${escapeHtml(ps.map(p => p.topic).join(", "))}</div>` : ""; })()}</div><button type="button" class="slide-more" data-sl-more="${d.id}" aria-label="Mais opções">⋯</button></div>
 </div>`; }).join("") : `<div class="planr-empty-mini" style="grid-column:1/-1">${total ? "Nenhuma apresentação com esse nome." : "Nenhuma apresentação guardada. Toque no + acima para pôr um PDF ou fotos dos seus slides."}</div>`;
 const find = async id => (await slidesAll()).find(x => x.id === id);
 slidesSelBar();
@@ -8769,7 +8785,11 @@ await slidesPut({ ...d, title: t.trim().slice(0, 80) }); return true;
 }
 async function slideDeckDelete(d){
 if (!confirm(`Apagar "${d.title}" deste aparelho? Não dá para desfazer.`)) return false;
-await slidesDel(d.id); slidesPos(d.id, 0); return true;
+await slidesDel(d.id); slidesPos(d.id, 0);
+let changed = false;   // 8.88: sai também das aulas do Organizador
+lessonPlans.forEach(p => { const ids = planSlideIds(p); if (ids.includes(d.id)) { const rest = ids.filter(x => x !== d.id); if (rest.length) p.slides = rest; else delete p.slides; changed = true; } });
+if (changed) savePlans();
+return true;
 }
 async function slideDeckDuplicate(d){
 const ok = await slidesPut({ id: "s" + Date.now().toString(36), title: `${d.title} (cópia)`.slice(0, 80), pages: d.pages.slice(), created: Date.now() });
@@ -8778,7 +8798,7 @@ return ok;
 }
 function slideDeckMenu(d){
 const body = document.createElement("div");
-const opts = [["open", "Abrir e organizar os slides"], ["play", "Apresentar"], ["add", "Acrescentar slides"], ["ren", "Renomear"], ["dup", "Duplicar"], ["del", "Apagar"]];
+const opts = [["open", "Abrir e organizar os slides"], ["play", "Apresentar"], ["add", "Acrescentar slides"], ["plan", "Vincular a aulas do Organizador"], ["ren", "Renomear"], ["dup", "Duplicar"], ["del", "Apagar"]];
 body.innerHTML = `<div class="sl-menu">${opts.map(([k, l]) => `<button type="button" class="sl-menu-item${k === "del" ? " danger" : ""}" data-k="${k}">${l}</button>`).join("")}</div>`;
 body.querySelectorAll("[data-k]").forEach(b => b.onclick = async () => {
 closeQuickModal();
@@ -8786,6 +8806,7 @@ const k = b.dataset.k;
 if (k === "open") openSlideOrganizer(d.id);
 else if (k === "play") slidesShow(d);
 else if (k === "add") slidesPick(d);
+else if (k === "plan") deckPickPlans(d);
 else if (k === "ren") { if (await slideDeckRename(d)) renderSlidesPage(); }
 else if (k === "dup") { if (await slideDeckDuplicate(d)) renderSlidesPage(); }
 else if (k === "del") { if (await slideDeckDelete(d)) renderSlidesPage(); }
@@ -9060,6 +9081,8 @@ const el = document.createElement("div");
 el.className = "slide-show";
 el.setAttribute("role", "dialog"); el.setAttribute("aria-modal", "true"); el.setAttribute("aria-label", deck.title);
 el.innerHTML = `<div class="slide-stage"><img class="slide-img" alt=""><canvas class="slide-ink"></canvas><div class="slide-black" hidden></div><canvas class="slide-trail"></canvas><div class="slide-laser" hidden></div></div>
+<div class="slide-topnav"><button type="button" data-s="tprev" aria-label="Slide anterior">‹</button><button type="button" data-s="tnext" aria-label="Próximo slide">›</button></div>
+<button type="button" class="slide-up" data-s="up" aria-label="Mostrar a barra de ferramentas">▲</button>
 <div class="slide-bar"><button type="button" data-s="prev" aria-label="Slide anterior">◀</button><span class="slide-count" data-s="count"></span><button type="button" data-s="next" aria-label="Próximo slide">▶</button><span class="slide-sep"></span><button type="button" data-s="laser">🔴 Laser</button><button type="button" data-s="pen">✏️ Caneta</button><button type="button" data-s="clear">Apagar desenho</button><button type="button" data-s="full">Tela cheia</button><button type="button" data-s="exit">Sair</button></div>`;
 document.body.appendChild(el);
 const img = el.querySelector(".slide-img"), ink = el.querySelector(".slide-ink"), ictx = ink.getContext("2d"), laser = el.querySelector(".slide-laser"), black = el.querySelector(".slide-black"), stage = el.querySelector(".slide-stage");
@@ -9115,11 +9138,15 @@ tool = tool === t ? "" : t;
 q("laser").classList.toggle("on", tool === "laser"); q("pen").classList.toggle("on", tool === "pen");
 el.classList.toggle("tool-laser", tool === "laser"); el.classList.toggle("tool-pen", tool === "pen");
 if (tool !== "laser") laser.hidden = true;
+// 8.88: com o laser a barra some e só volta pela setinha ▲ (que desliga o laser).
+if (tool === "laser") { clearTimeout(hideT); el.classList.add("idle"); } else showBar();
 };
-const showBar = () => { el.classList.remove("idle"); clearTimeout(hideT); hideT = setTimeout(() => el.classList.add("idle"), 2500); };
+const showBar = (force) => { if (tool === "laser" && !force) return; el.classList.remove("idle"); clearTimeout(hideT); hideT = setTimeout(() => el.classList.add("idle"), 2500); };
+// Passar slide (toque, teclado, clicador) não levanta a barra; ela volta com o mouse perto de baixo ou pela ▲.
+const nearBottom = e => e.clientY > window.innerHeight * 0.8;
 const pos = e => { const r = ink.getBoundingClientRect(); return [(e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height]; };
 stage.addEventListener("pointermove", e => {
-showBar();
+if (e.pointerType === "mouse" && nearBottom(e)) showBar();
 if (tool === "laser") pointerMoveLaser(e);
 if (tool === "pen" && drawing) { drawing.push(pos(e)); paint(); }
 });
@@ -9150,9 +9177,11 @@ else if (/^[xX]$/.test(k)) { strokes[i] = []; paint(); }
 else if (/^[bB.]$/.test(k)) black.hidden = !black.hidden;
 else if (/^[fF]$/.test(k)) full();
 else if (k === "Escape" && !document.fullscreenElement) close();
-showBar();
 };
 q("prev").onclick = () => go(i - 1); q("next").onclick = () => go(i + 1);
+q("tprev").onclick = () => go(i - 1); q("tnext").onclick = () => go(i + 1);
+q("up").onclick = () => { if (tool === "laser") setTool("laser"); showBar(true); };
+el.querySelector(".slide-bar").addEventListener("pointermove", () => showBar());
 q("laser").onclick = () => setTool("laser"); q("pen").onclick = () => setTool("pen");
 q("clear").onclick = () => { strokes[i] = []; paint(); };
 q("full").onclick = full; q("exit").onclick = close;
@@ -17151,6 +17180,7 @@ const n = uses.get(p.id) || 0, L = planLinks(p).length, bits = [];
 if (n) bits.push(`<span title="Alunos com este tema"><svg class="inline-icon" viewBox="0 0 24 24"><use href="#icon-user"/></svg>${n === 1 ? "1 aluno" : `${n} alunos`}</span>`);
 if (p.notes) bits.push(`<span><svg class="inline-icon" viewBox="0 0 24 24"><use href="#icon-file-text"/></svg>Roteiro</span>`);
 if (L) bits.push(`<span><svg class="inline-icon" viewBox="0 0 24 24"><use href="#icon-globe"/></svg>${L === 1 ? "1 link" : `${L} links`}</span>`);
+if (planSlideIds(p).length) bits.push(`<span>▶ Slides</span>`);
 return bits.length ? `<div class="planr-meta">${bits.join("")}</div>` : "";
 }
 function renderPlannerTools(){
@@ -17460,9 +17490,71 @@ const side = document.getElementById("vPlanSide");
 const links = planLinks(plan), st = planStudents(plan.id), unlock = matUnlock(plan);
 side.innerHTML = `<section class="planr-sec"><h3>Roteiro e anotações</h3>${plan.notes ? `<div class="planr-notes">${escapeHtml(plan.notes)}</div>` : `<div class="field-hint" style="margin:0">Ainda sem roteiro. Toque em Editar para escrever o objetivo e o passo a passo da aula.</div>`}</section>
 ${links.length ? `<section class="planr-sec"><h3>Links</h3><div class="planr-links">${links.map(u => `<a href="${escapeHtml(u)}" target="_blank" rel="noopener noreferrer"><svg class="inline-icon" viewBox="0 0 24 24"><use href="#icon-globe"/></svg><span>${escapeHtml(planLinkLabel(u))}</span></a>`).join("")}</div></section>` : ""}
+<section class="planr-sec" id="vPlanSlides"><h3>Slides da aula</h3><div class="planr-slides"></div><button type="button" class="btn-historico" id="vPlanSlidesLink">Vincular slides</button></section>
 <section class="planr-sec"><h3>Alunos com este tema</h3>${st.length ? `<div class="planr-stu">${st.map(s => `<span class="filter-chip">${escapeHtml(s.name)}</span>`).join("")}</div>` : `<div class="field-hint" style="margin:0">Nenhum aluno ainda.</div>`}<button type="button" class="btn-historico" id="vPlanLink">Vincular a alunos</button></section>
 ${unlock.length ? `<section class="planr-sec"><h3>Libera no app do aluno</h3><div class="planr-notes">${escapeHtml(matUnlockText(unlock))}</div></section>` : ""}`;
 side.querySelector("#vPlanLink").onclick = () => openPlanLinkStudents(plan);
+side.querySelector("#vPlanSlidesLink").onclick = () => planPickSlides(plan);
+renderPlanSlides(plan);
+}
+// Slides ligados a uma aula do Organizador (8.88): a aula guarda só os ids das apresentações
+// (plan.slides, vai para a nuvem junto com a aula); os slides continuam só no aparelho.
+function planSlideIds(p){ return (Array.isArray(p && p.slides) ? p.slides : []).filter(x => typeof x === "string"); }
+function plansWithDeck(id){ return lessonPlans.filter(p => planSlideIds(p).includes(id)); }
+async function renderPlanSlides(plan){
+const box = document.querySelector("#vPlanSlides .planr-slides");
+if (!box) return;
+const ids = planSlideIds(plan);
+if (!ids.length) { box.innerHTML = `<div class="field-hint" style="margin:0">Nenhuma apresentação ligada a esta aula.</div>`; return; }
+const decks = await slidesAll();
+const rows = ids.map(id => {
+const d = decks.find(x => x.id === id);
+return d ? `<div class="planr-slide-row"><span><b>${escapeHtml(d.title)}</b><small>${d.pages.length === 1 ? "1 slide" : `${d.pages.length} slides`}</small></span><button type="button" class="btn-historico" data-pls-play="${escapeHtml(id)}">▶ Apresentar</button></div>`
+: `<div class="planr-slide-row is-missing"><span><b>Apresentação que não está neste aparelho</b><small>Os slides ficam guardados só no aparelho onde foram postos.</small></span><button type="button" class="btn-link-inline" data-pls-off="${escapeHtml(id)}">Tirar</button></div>`;
+});
+box.innerHTML = rows.join("");
+box.querySelectorAll("[data-pls-play]").forEach(b => b.onclick = () => { const d = decks.find(x => x.id === b.dataset.plsPlay); if (d) slidesShow(d); });
+box.querySelectorAll("[data-pls-off]").forEach(b => b.onclick = () => { plan.slides = planSlideIds(plan).filter(x => x !== b.dataset.plsOff); if (!plan.slides.length) delete plan.slides; savePlans(); renderPlanSlides(plan); renderPlanner(); });
+}
+async function planPickSlides(plan){
+const decks = await slidesAll(), cur = planSlideIds(plan);
+const body = document.createElement("div");
+if (!decks.length) { body.innerHTML = `<div class="field-hint">Nenhuma apresentação neste aparelho. Ponha o PDF ou as fotos em Aulas → Slides da aula.</div>`; openQuickModal("Vincular slides", plan.topic, body, null, "Fechar"); return; }
+body.innerHTML = `${decks.length > 8 ? `<div class="field"><input type="search" id="plsSearch" placeholder="Buscar apresentação" aria-label="Buscar apresentação" autocomplete="off"></div>` : ""}<div class="planr-pick">${decks.map(d => `<label class="join-diff" data-pn="${escapeHtml(plannerNorm(d.title))}"><input type="checkbox" value="${escapeHtml(d.id)}"${cur.includes(d.id) ? " checked" : ""}> <span>${escapeHtml(d.title)} <small class="stu-muted">· ${d.pages.length === 1 ? "1 slide" : `${d.pages.length} slides`}</small></span></label>`).join("")}</div>`;
+const q = body.querySelector("#plsSearch");
+if (q) q.oninput = () => { const v = plannerNorm(q.value); body.querySelectorAll("[data-pn]").forEach(l => { l.hidden = v && !l.dataset.pn.includes(v); }); };
+openQuickModal("Vincular slides", plan.topic, body, () => {
+const here = new Set(decks.map(d => d.id));
+const picked = [...body.querySelectorAll("input[type=checkbox]:checked")].map(i => i.value);
+const keep = cur.filter(id => !here.has(id));   // de outro aparelho: continua ligado
+const list = [...new Set(keep.concat(picked))].slice(0, 20);
+if (list.length) plan.slides = list; else delete plan.slides;
+savePlans();
+closeQuickModal();
+renderPlanSlides(plan);
+renderPlanner();
+}, "Cancelar", "Salvar");
+}
+// Da página de Slides: escolher as aulas do Organizador que usam esta apresentação.
+function deckPickPlans(d){
+const plans = lessonPlans.slice().sort((a, b) => String(a.topic).localeCompare(String(b.topic), "pt-BR", { numeric: true }));
+const body = document.createElement("div");
+if (!plans.length) { body.innerHTML = `<div class="field-hint">Nenhuma aula no Organizador de Aulas ainda.</div>`; openQuickModal("Vincular a aulas", d.title, body, null, "Fechar"); return; }
+body.innerHTML = `${plans.length > 8 ? `<div class="field"><input type="search" id="dppSearch" placeholder="Buscar aula" aria-label="Buscar aula" autocomplete="off"></div>` : ""}<div class="planr-pick">${plans.map(p => `<label class="join-diff" data-pn="${escapeHtml(plannerNorm(p.topic + " " + planFolder(p)))}"><input type="checkbox" value="${escapeHtml(String(p.id))}"${planSlideIds(p).includes(d.id) ? " checked" : ""}> <span>${escapeHtml(p.topic)}${planFolder(p) ? ` <small class="stu-muted">· ${escapeHtml(planFolder(p))}</small>` : ""}</span></label>`).join("")}</div>
+<div class="field-hint" style="margin-top:0.5rem">Na aula do Organizador aparece o botão para apresentar estes slides.</div>`;
+const q = body.querySelector("#dppSearch");
+if (q) q.oninput = () => { const v = plannerNorm(q.value); body.querySelectorAll("[data-pn]").forEach(l => { l.hidden = v && !l.dataset.pn.includes(v); }); };
+openQuickModal("Vincular a aulas", d.title, body, () => {
+const on = new Set([...body.querySelectorAll("input[type=checkbox]:checked")].map(i => i.value));
+plans.forEach(p => {
+const ids = planSlideIds(p), has = ids.includes(d.id), want = on.has(String(p.id));
+if (want && !has) p.slides = ids.concat(d.id).slice(0, 20);
+else if (!want && has) { const rest = ids.filter(x => x !== d.id); if (rest.length) p.slides = rest; else delete p.slides; }
+});
+savePlans();
+closeQuickModal();
+renderSlidesPage();
+}, "Cancelar", "Salvar");
 }
 // Vincular a aula a vários alunos de uma vez (o mesmo vínculo de Desempenho; tirar continua por lá).
 // Vincular várias matérias a vários alunos de uma vez (8.80): "Vincular várias" → tocar nas matérias → escolher os alunos.

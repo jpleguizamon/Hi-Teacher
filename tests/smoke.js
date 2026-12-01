@@ -138,6 +138,44 @@ async function page(browser, url, { session = false, seed = true } = {}) {
       check(r.filter && r.onlyExtra && r.hasDel, "8.87: histórico por mês, filtro e apagar aula extra");
       check(!errs.length, "8.87: nenhum erro" + (errs.length ? " → " + errs[0] : ""));
       await p.close(); }
+    // 2d. 8.88: slides ligados ao Organizador; laser esconde a barra
+    { const { p, errs } = await page(browser, base);
+      const r = await p.evaluate(async () => {
+        hideAuthGate();
+        const out = {};
+        const c = document.createElement("canvas"); c.width = 40; c.height = 30;
+        const blob = await new Promise(res => c.toBlob(res, "image/jpeg"));
+        await slidesPut({ id: "sT1", title: "Escalas maiores", pages: [blob, blob], created: Date.now() });
+        lessonPlans.unshift({ id: 777, topic: "Escalas", imgUrls: [] }); savePlans();
+        const plan = lessonPlans[0];
+        openPlanViewer(777);
+        await planPickSlides(plan);
+        document.querySelector('#quickLessonBody input[value="sT1"]').checked = true;
+        document.getElementById("quickLessonSave").click();
+        await new Promise(r => setTimeout(r, 300));
+        out.linked = JSON.stringify(plan.slides) === '["sT1"]' && !!document.querySelector('#vPlanSlides [data-pls-play="sT1"]');
+        document.getElementById("modalViewPlanBg").classList.remove("show");
+        await renderSlidesPage();
+        out.card = /Aula: Escalas/.test(document.getElementById("slidesList").textContent);
+        const d = (await slidesAll()).find(x => x.id === "sT1");
+        slidesShow(d);
+        const el = document.querySelector(".slide-show");
+        el.querySelector('[data-s="laser"]').click();
+        out.laserHides = el.classList.contains("idle") && getComputedStyle(el.querySelector(".slide-topnav")).display === "flex";
+        el.querySelector('[data-s="tnext"]').click();
+        out.next = el.querySelector('[data-s="count"]').textContent.startsWith("2") && el.classList.contains("idle");
+        el.querySelector('[data-s="up"]').click();
+        out.up = !el.classList.contains("idle") && !el.classList.contains("tool-laser");
+        el.querySelector('[data-s="exit"]').click();
+        await slideDeckDelete(d);
+        out.unlinked = !plan.slides;
+        return out;
+      });
+      check(r.linked && r.card, "8.88: slides ligados à aula do Organizador");
+      check(r.laserHides && r.next && r.up, "8.88: laser esconde a barra, setas no topo, ▲ traz a barra");
+      check(r.unlinked, "8.88: apagar a apresentação tira da aula");
+      check(!errs.length, "8.88: nenhum erro" + (errs.length ? " → " + errs[0] : ""));
+      await p.close(); }
     // 3. Planos
     { const { p, errs } = await page(browser, base);
       const today = new Date().toISOString().slice(0, 10);

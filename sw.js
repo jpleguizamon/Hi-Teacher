@@ -9,7 +9,7 @@
 //  - Notificações (8.14): mostra o que a função send-push mandou e, ao tocar, abre (ou traz pra
 //    frente) o app já na página certa (?p=inicio | aulas | avisos | financeiro).
 const VERSION = new URL(self.location.href).searchParams.get("v") || "dev";
-const SW_REV = "8.87";   // sobe junto com o APP_VERSION quando o próprio service worker muda
+const SW_REV = "8.88";   // sobe junto com o APP_VERSION quando o próprio service worker muda
 const CACHE = `hi-teacher-${SW_REV}-${VERSION}`;
 const CORE = ["./", "./index.html", "./privacidade.html", "./privacy.html", "./i18n/en.js", "./manifest.webmanifest", "./icons/icon-192.png", "./icons/logo-text-light.png", "./icons/icon-512.png", "./icons/icon-maskable-512.png", "./icons/apple-touch-icon.png", "./icons/favicon-32.png", "./icons/logo-text.png", "./fonts/poppins-500.woff2", "./fonts/poppins-600.woff2", "./fonts/poppins-700.woff2"];
 const LIB_HOSTS = /(^|\.)(cdn\.jsdelivr\.net|cdn\.sheetjs\.com|unpkg\.com|tessdata\.projectnaptha\.com)$/;
@@ -24,18 +24,18 @@ self.addEventListener("activate", e => {
 });
 // Novidades desta versão (8.84): o app mostra no aviso "Nova versão". Trocar a cada versão.
 const NEWS = [
-  "Menu: toque em Escola, Professor ou App do aluno para recolher ou abrir aquela parte",
-  "Histórico de aulas: \"+ Aula que não foi anotada\" põe uma aula esquecida em qualquer dia que já passou",
-  "Histórico: \"Mudar dia\" passa a aula para outro dia, com anotações e avaliação",
-  "Histórico: apagar aula extra lançada por engano",
-  "Histórico separado por mês, com filtro: dadas, sem aula, fora do horário"
+  "Slides ligados ao Organizador de Aulas: \"Vincular slides\" na aula ou \"Vincular a aulas do Organizador\" no menu ⋯ da apresentação",
+  "Na aula do Organizador, botão para apresentar os slides ligados a ela",
+  "Apresentando com laser: a barra some e o laser continua; a setinha ▲ embaixo traz a barra e desliga o laser",
+  "Com laser, setinhas discretas no topo passam os slides",
+  "Passar slide não levanta mais a barra de ferramentas"
 ];
 const NEWS_EN = [
-  "Menu: tap School, Teacher or Student app to collapse or expand that part",
-  "Lesson history: \"+ Lesson I didn't log\" adds a forgotten lesson on any past day",
-  "History: \"Change day\" moves a lesson to another day, with notes and rating",
-  "History: delete an extra lesson added by mistake",
-  "History grouped by month, with a filter: given, no lesson, outside the schedule"
+  "Slides linked to the Lesson Organizer: \"Link slides\" in the lesson or \"Link to Lesson Organizer lessons\" in the presentation's ⋯ menu",
+  "In an Organizer lesson, a button presents the slides linked to it",
+  "Presenting with the laser: the toolbar hides and the laser stays on; the ▲ at the bottom brings the toolbar back and turns the laser off",
+  "With the laser on, small arrows at the top change slides",
+  "Changing slides no longer brings up the toolbar"
 ];
 self.addEventListener("message", e => {
   const d = e.data || {};
