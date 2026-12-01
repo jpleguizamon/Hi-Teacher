@@ -4169,7 +4169,7 @@ const supabaseClient = (typeof supabase !== "undefined" && SUPABASE_CONFIGURED)
 // Todas as chaves do localStorage que guardam dados do app (as mesmas sincronizadas na nuvem).
 const CLOUD_SYNC_KEYS = ["jp_students_v5","jp_settings_v1","jp_earnings_v3","jp_student_counts_v1","jp_agenda_events_v1","jp_feedback_v1","jp_lesson_plans_v5","jp_goals_v1"];
 // Constantes usadas já na primeira renderização (ficam aqui em cima por causa da ordem de carga).
-const APP_VERSION = "8.88";
+const APP_VERSION = "8.89";
 // Idioma (8.42): troca entre português e inglês e recarrega. Fica guardado neste aparelho.
 function langSwitchLabel(){ return APP_LANG === "en" ? "🌐 Mudar para português" : "🌐 Switch to English"; }
 function langSwitch(){
@@ -4277,9 +4277,31 @@ document.addEventListener("visibilitychange", () => { if (document.visibilitySta
 }
 // Aviso de versão nova (8.84): cartão no meio de baixo da tela, maior, fica até tocar.
 // As novidades vêm da própria versão nova (o service worker novo responde "news").
+// 8.89: o aluno não vê o aviso; a versão nova entra sozinha (na abertura do app ou quando ele
+// sai do app, sem cronômetro de estudo rodando). O professor continua vendo o aviso.
+function pwaStudentNow(){ try { return document.body.classList.contains("student-mode") && !demoMode; } catch(e) { return false; } }
+function pwaStudentApply(){
+const chip = document.getElementById("stuTimerChip");
+if (!PWA.waiting || (chip && chip.style.display !== "none")) return false;
+PWA.userAsked = true;
+PWA.waiting.postMessage({ type: "SKIP_WAITING" });
+return true;
+}
+let pwaStudentWait = false;
+function pwaStudentAuto(){
+document.getElementById("pwaUpdate")?.remove();
+if (performance.now() < 15000 && pwaStudentApply()) return;   // acabou de abrir o app
+if (pwaStudentWait) return;
+pwaStudentWait = true;
+document.addEventListener("visibilitychange", function once(){
+if (document.visibilityState !== "hidden") return;
+if (pwaStudentApply()) document.removeEventListener("visibilitychange", once);
+});
+}
 function pwaShowUpdate(w){
 try {
 PWA.waiting = w;
+if (pwaStudentNow()) { pwaStudentAuto(); return; }
 if (document.getElementById("pwaUpdate")) return;
 const el = document.createElement("div");
 el.id = "pwaUpdate"; el.className = "pwa-update-card"; el.setAttribute("role", "dialog"); el.setAttribute("aria-live", "polite");
@@ -5969,6 +5991,7 @@ setTimeout(stuTermsCheck, 400);
 function stuShowShell(item){
 closeMenu();
 document.body.classList.add("student-mode");
+try { if (PWA.waiting && pwaStudentNow()) pwaStudentAuto(); } catch(e) {}
 stuApplyContext(item);
 stuRenderPicker();
 document.querySelectorAll("#stuSidebar [data-stu-page]").forEach(b => b.classList.toggle("active", b.dataset.stuPage === stuTab));
