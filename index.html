@@ -958,6 +958,30 @@ body.lead-open #authGate,body.lead-open #onboardingGate{display:none!important}
 .history-actions{display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:center;gap:0.5rem;margin-top:0.75rem}
 .history-actions .save,.history-actions .cancel{padding:0.5625rem 1.125rem;font-size:0.8125rem}
 .history-freq-hint{margin:0 0.125rem 0.875rem}
+/* 8.90: prática em casa no painel, retrospectiva e ajuda */
+.lp-home{font-size:0.8125rem;color:var(--text-2);margin:0.375rem 0 0.25rem;line-height:1.45}
+.lp-home .ok{color:var(--green)}
+.lp-home .warn{color:var(--orange)}
+.yr-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0.625rem;margin:0.25rem 0 0.75rem}
+.yr-tile{background:var(--glass-inset);border:0.0625rem solid var(--hairline);border-radius:var(--radius-md);padding:0.75rem 0.875rem;display:flex;flex-direction:column;gap:0.125rem}
+.yr-tile b{font-size:1.5rem;font-weight:800;color:var(--accent);line-height:1.15}
+.yr-tile span{font-size:0.75rem;color:var(--text-2);font-weight:600}
+.yr-bars{display:grid;grid-template-columns:repeat(12,1fr);gap:0.25rem;height:6rem;align-items:end;margin:0.25rem 0 0.5rem}
+.yr-bar{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:0.25rem}
+.yr-bar i{display:block;width:100%;min-height:0.125rem;border-radius:0.25rem 0.25rem 0 0;background:var(--accent-line)}
+.yr-bar.best i{background:var(--accent)}
+.yr-bar span{font-size:0.625rem;color:var(--muted);font-weight:700}
+.yr-home{display:flex;align-items:center;gap:0.625rem;padding:0.75rem 0.875rem;margin:0 0 0.75rem;border-radius:var(--radius-md);background:var(--glass-inset);border:0.0625rem solid var(--accent-line)}
+.yr-home-txt{flex:1;min-width:0;display:flex;flex-direction:column;gap:0.125rem}
+.yr-home-txt b{font-size:0.9375rem;color:var(--text)}
+.yr-home-txt span{font-size:0.75rem;color:var(--text-2)}
+.help-search{margin-bottom:0.625rem}
+.help-item{border-bottom:0.0625rem solid var(--hairline)}
+.help-item summary{cursor:pointer;padding:0.75rem 0.125rem;font-weight:700;font-size:0.9rem;color:var(--text);list-style:none;display:flex;justify-content:space-between;gap:0.5rem}
+.help-item summary::-webkit-details-marker{display:none}
+.help-item summary::after{content:"▾";color:var(--muted);transition:transform .2s}
+.help-item[open] summary::after{transform:rotate(180deg)}
+.help-item p{margin:0 0.125rem 0.875rem;font-size:0.85rem;color:var(--text-2);line-height:1.5}
 /* 8.87: topo do histórico, títulos dos meses e formulários dentro do cartão */
 .history-tools{display:flex;flex-direction:column;gap:0.625rem;margin-bottom:0.875rem}
 .history-tools .history-add-btn{align-self:flex-start}
@@ -2792,6 +2816,7 @@ body.pdf-open{overflow:hidden}
 <div id="nextDays"></div>
 <div id="studentInboxBox"></div>
 <div id="makeupsBox"></div>
+<div id="yearReviewBox"></div>
 <div id="birthdaysBox"></div>
 <div id="pendingPaymentsBox"></div>
 </main>
@@ -2947,6 +2972,7 @@ body.pdf-open{overflow:hidden}
 <button class="btn-set-month act-set-month">Setar Mês</button>
 </div>
 <button type="button" class="btn-historico" id="btnTaxSummary" style="width:100%;margin-top:0.75rem">Resumo do ano para o imposto</button>
+<button type="button" class="btn-historico" id="btnYearReview" style="width:100%;margin-top:0.5rem">Retrospectiva do ano</button>
 <div id="teacherMoneyBox"></div>
 </main>
 
@@ -2988,6 +3014,7 @@ body.pdf-open{overflow:hidden}
 <main id="evolutionStatsPage" style="display:none">
 <div class="page-title-bar" style="margin-top:0"><h2 class="page-title-text">Estatísticas<button type="button" class="help-icon" data-help="Os números mais importantes do seu trabalho, calculados com os seus alunos e com os gráficos de Evolução. Crescimento e médias usam os últimos 12 meses. A seta verde (para cima) ou vermelha (para baixo) compara com 3 meses atrás.">!</button></h2></div>
 <div id="statsBody"></div>
+<button type="button" class="btn-historico" id="btnYearReview2" style="width:100%;margin-top:1rem">Retrospectiva do ano</button>
 </main>
 
 <main id="studentsPerformancePage" style="display:none">
@@ -3143,6 +3170,7 @@ body.pdf-open{overflow:hidden}
 
 <div class="settings-group-label">Sobre</div>
 <div class="settings-card">
+<div class="settings-row" id="rowAjuda"><span class="settings-row-icon"><svg viewBox="0 0 24 24"><use href="#icon-info"/></svg></span><div class="settings-row-text"><div class="settings-row-title">Ajuda e perguntas frequentes</div><div class="settings-row-sub">Como fazer as coisas mais comuns no app</div></div><span class="settings-row-chevron">›</span></div>
 <div class="settings-row" id="rowFeedback"><span class="settings-row-icon"><svg viewBox="0 0 24 24"><use href="#icon-message"/></svg></span><div class="settings-row-text"><div class="settings-row-title">Enviar feedback</div></div><span class="settings-row-chevron">›</span></div>
 <div class="settings-row" id="rowTermos"><span class="settings-row-icon"><svg viewBox="0 0 24 24"><use href="#icon-file-text"/></svg></span><div class="settings-row-text"><div class="settings-row-title">Termos e privacidade</div></div><span class="settings-row-chevron">›</span></div>
 <div class="settings-row" id="rowInstallApp" style="display:none"><span class="settings-row-icon"><svg viewBox="0 0 24 24"><use href="#icon-download"/></svg></span><div class="settings-row-text"><div class="settings-row-title">Instalar o app</div><div class="settings-row-sub">Abre em tela cheia, com ícone na tela inicial</div></div><span class="settings-row-chevron">›</span></div>
@@ -4169,7 +4197,7 @@ const supabaseClient = (typeof supabase !== "undefined" && SUPABASE_CONFIGURED)
 // Todas as chaves do localStorage que guardam dados do app (as mesmas sincronizadas na nuvem).
 const CLOUD_SYNC_KEYS = ["jp_students_v5","jp_settings_v1","jp_earnings_v3","jp_student_counts_v1","jp_agenda_events_v1","jp_feedback_v1","jp_lesson_plans_v5","jp_goals_v1"];
 // Constantes usadas já na primeira renderização (ficam aqui em cima por causa da ordem de carga).
-const APP_VERSION = "8.89";
+const APP_VERSION = "8.90";
 // Idioma (8.42): troca entre português e inglês e recarrega. Fica guardado neste aparelho.
 function langSwitchLabel(){ return APP_LANG === "en" ? "🌐 Mudar para português" : "🌐 Switch to English"; }
 function langSwitch(){
@@ -14424,6 +14452,7 @@ return `<div class="lp-student">
 <div class="lp-student-name">${escapeHtml(sn(s))}${x.kind === "extra" ? ` <span class="badge-makeup">${extraLabel(s, x.makeupId)}</span>` : ""}${sn(s) !== s.name ? `<div class="lp-full-name">${escapeHtml(s.name)}</div>` : ""}${aboutLineHTML(s)}</div>
 </div>
 ${lastLessonHTML(s, iso)}
+${homePracticeHTML(s, iso)}
 ${noteable.includes(x) ? todayNotesHTML(x, date, i, noteable.length > 1) : ""}
 <div class="lp-actions">${actionsHtml}</div>
 </div>`;
@@ -14448,6 +14477,24 @@ const ubtn = footer.querySelector(".lp-undo");
 if (ubtn) ubtn.onclick = () => undoRecords(undoable.map(x => ({ student: x.student, entry: x.record, time: x.time })));
 }
 
+// Painel da aula (8.90): o que o aluno marcou no app desde a aula anterior (dias, minutos e
+// se marcou a lição de casa como feita). Só aparece para quem usa o app do aluno.
+function homePracticeHTML(s, iso){
+let d = null; try { d = journalForStudent(s); } catch(e) {}
+if (!d) return "";
+const prev = getStudentTimeline(s).find(l => isoFromBr(l.date) < iso && !isNoClass(l));
+const from = prev ? dateFromIso(isoFromBr(prev.date)) : new Date(dateFromIso(iso).getTime() - 7 * 86400000);
+if (prev) from.setDate(from.getDate() + 1);
+const end = dateFromIso(iso); end.setDate(end.getDate() + 1);
+const to = Math.min(Date.now(), end.getTime());
+const r = practiceIn(d, from.getTime(), to);
+const hw = getLastHomework(s, iso);
+const done = hw ? jMap(d, "hwDone")[hwKeyOf(hw)] : null;
+const since = prev ? `desde a aula de ${prev.date.slice(0, 5)}` : "nos últimos 7 dias";
+const bits = [r.n ? `praticou ${r.days === 1 ? "1 dia" : `${r.days} dias`} · ${minText(r.min)}` : `<span class="warn">nenhuma prática marcada</span>`];
+if (hw) bits.push(done ? `<span class="ok">lição feita ✓</span>` : "lição não marcada como feita");
+return `<div class="lp-home"><span class="lp-about-label">Em casa ${since}:</span> ${bits.join(" · ")}</div>`;
+}
 function aboutLineHTML(s){
 const parts = [s.objective ? `<span class="lp-about-label">Objetivo:</span> ${escapeHtml(s.objective)}` : "", s.observations ? `<span class="lp-about-label">Obs.:</span> ${escapeHtml(s.observations)}` : ""].filter(Boolean);
 return parts.length ? `<div class="lp-about">${parts.join("<br>")}</div>` : "";
@@ -14804,6 +14851,7 @@ try { applyDueRaises(); } catch(e) {}
 try { renderOnboarding(); } catch(e) {}
 renderStudentInbox();
 renderBirthdays();
+try { renderYearReviewBox(); } catch(e) {}
 renderAttention();
 renderBackupBox();
 renderLessonReminderBox();
@@ -15223,6 +15271,129 @@ await shareBlob(new Blob([taxCsv(year, d)], { type: "text/csv" }), `hi-teacher-i
 }, "Fechar", "Baixar planilha");
 }
 { const b = document.getElementById("btnTaxSummary"); if (b) b.onclick = openTaxSummary; }
+
+// ===== Retrospectiva do ano (8.90) =====
+// Números do ano do professor: aulas (cada horário de turma conta uma vez), horas, alunos,
+// novos alunos, faltas, reposições, recebido, temas e mês mais cheio. Imagem sem nome de aluno.
+function yearReviewData(year){
+const Y = String(year), todayIso = isoOf(new Date());
+const slots = new Map(), perMonth = Array(12).fill(0), themes = new Map(), perStudent = [];
+let absences = 0, makeups = 0, evaluated = 0;
+students.forEach(s => {
+if (!s || typeof s !== "object") return;
+let n = 0;
+getStudentTimeline(s).forEach(l => {
+const iso = isoFromBr(l.date);
+if (iso.slice(0, 4) !== Y || iso > todayIso) return;
+if (isNoClass(l)) { if (l.reason === "absent_notice" || l.reason === "absent_no_notice") absences++; return; }
+n++;
+if (isEvaluated(l)) evaluated++;
+if (l.makeupId && extraLabel(s, l.makeupId) === "Reposição") makeups++;
+const key = `${iso}|${lessonTimeOf(s, l)}`, dur = getStudentDuration(s);
+if (!slots.has(key)) { slots.set(key, dur); perMonth[Number(iso.slice(5, 7)) - 1]++; }
+else slots.set(key, Math.max(slots.get(key), dur));
+String(l.taught || "").split(",").map(t => t.trim()).filter(Boolean).forEach(t => { const k = plainText(t, 60); themes.set(k, (themes.get(k) || 0) + 1); });
+});
+if (n) perStudent.push({ s, n });
+});
+const lessons = slots.size, minutes = [...slots.values()].reduce((a, v) => a + v, 0);
+const newStudents = students.filter(s => s && String(s.entry || "").slice(0, 4) === Y).length;
+let money = 0; try { money = taxYearData(Number(year)).total; } catch(e) {}
+const best = perMonth.indexOf(Math.max(...perMonth));
+return { year: Number(year), lessons, minutes, students: perStudent.length, newStudents, absences, makeups, evaluated, money,
+bestMonth: lessons ? best : -1, bestMonthN: lessons ? perMonth[best] : 0, perMonth,
+themes: [...themes].sort((a, b) => b[1] - a[1]).slice(0, 5),
+top: perStudent.sort((a, b) => b.n - a.n || a.s.name.localeCompare(b.s.name)).slice(0, 3) };
+}
+function hoursText(min){ const h = Math.round(min / 6) / 10; return `${String(h).replace(".", ",")} h`; }
+function openYearReview(year){
+const now = new Date();
+let y = year || (now.getMonth() === 0 ? now.getFullYear() - 1 : now.getFullYear());
+const body = document.createElement("div");
+const draw = () => {
+const d = yearReviewData(y);
+const tile = (v, l) => `<div class="yr-tile"><b>${v}</b><span>${l}</span></div>`;
+const max = Math.max(1, ...d.perMonth);
+body.innerHTML = `<div class="field"><label>Ano</label><select id="yrYear">${[now.getFullYear(), now.getFullYear() - 1].map(v => `<option value="${v}"${v === y ? " selected" : ""}>${v}</option>`).join("")}</select></div>
+${d.lessons ? `<div class="yr-grid">
+${tile(String(d.lessons), d.lessons === 1 ? "aula dada" : "aulas dadas")}
+${tile(hoursText(d.minutes), "de aula")}
+${tile(String(d.students), d.students === 1 ? "aluno atendido" : "alunos atendidos")}
+${tile(String(d.newStudents), d.newStudents === 1 ? "aluno novo" : "alunos novos")}
+${d.money ? tile("R$ " + moneyText(Math.round(d.money)), "recebidos") : ""}
+${tile(String(d.makeups), d.makeups === 1 ? "reposição dada" : "reposições dadas")}
+</div>
+<div class="settings-group-label">Aulas por mês</div>
+<div class="yr-bars">${d.perMonth.map((v, i) => `<div class="yr-bar${i === d.bestMonth ? " best" : ""}" title="${v}"><i style="height:${Math.round(v / max * 100)}%"></i><span>${MONTH_FULL[i].slice(0, 1).toUpperCase()}</span></div>`).join("")}</div>
+<div class="field-hint">Mês mais cheio: ${MONTH_FULL[d.bestMonth]}, com ${d.bestMonthN === 1 ? "1 aula" : `${d.bestMonthN} aulas`}.${d.absences ? ` Faltas de alunos no ano: ${d.absences}.` : ""}${d.evaluated ? ` Aulas avaliadas: ${d.evaluated}.` : ""}</div>
+${d.themes.length ? `<div class="settings-group-label">Temas mais dados</div><div class="tax-list">${d.themes.map(([t, n]) => `<div class="rz-row"><span>${escapeHtml(t)}</span><span>${n === 1 ? "1 aula" : `${n} aulas`}</span></div>`).join("")}</div>` : ""}
+${d.top.length ? `<div class="settings-group-label">Alunos com mais aulas</div><div class="tax-list">${d.top.map(x => `<div class="rz-row"><span>${escapeHtml(x.s.name)}</span><span>${x.n === 1 ? "1 aula" : `${x.n} aulas`}</span></div>`).join("")}</div>` : ""}
+<div class="field-hint">Conta as aulas até hoje que estão no histórico de cada aluno. Turma no mesmo horário conta como uma aula. A imagem não mostra nome de aluno nem valores.</div>`
+: `<div class="empty">Nenhuma aula dada em ${y} no histórico.</div>`}`;
+body.querySelector("#yrYear").onchange = e => { y = Number(e.target.value); draw(); };
+};
+draw();
+openQuickModal(`Sua retrospectiva`, "O seu ano de aulas em números.", body, async () => {
+const d = yearReviewData(y);
+if (!d.lessons) { alert(`Nenhuma aula dada em ${y} no histórico.`); return; }
+const c = await drawYearReview(d);
+c.toBlob(b => { if (b) shareBlob(b, `hi-teacher-retrospectiva-${y}.png`, `Meu ${y} dando aulas`); }, "image/png");
+}, "Fechar", "Imagem para compartilhar");
+}
+async function drawYearReview(d){
+const W = 1080, H = 1350, M = 80;
+const font = (w, size) => `${w} ${size}px Inter, system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif`;
+const c = document.createElement("canvas"); c.width = W; c.height = H;
+const x = c.getContext("2d");
+const bg = x.createLinearGradient(0, 0, W, H); bg.addColorStop(0, "#05060B"); bg.addColorStop(1, "#0a1a33");
+x.fillStyle = bg; x.fillRect(0, 0, W, H);
+const glow = x.createRadialGradient(W * 0.85, 120, 20, W * 0.85, 120, 520); glow.addColorStop(0, "rgba(79,125,255,.35)"); glow.addColorStop(1, "rgba(79,125,255,0)");
+x.fillStyle = glow; x.fillRect(0, 0, W, H);
+const logo = await tintedLogo("rgba(230,250,254,0.9)");
+if (logo) { const lh = 60, lw = logo.width * (lh / logo.height); x.drawImage(logo, M, 70, lw, lh); }
+x.fillStyle = "#4F7DFF"; x.font = font(800, 34); x.fillText(hiTr("RETROSPECTIVA") + " " + d.year, M, 230);
+x.fillStyle = "#EAF0FF"; x.font = font(800, 72); x.fillText(hiTr("Meu ano dando aulas"), M, 318);
+const stats = [[String(d.lessons), d.lessons === 1 ? "aula dada" : "aulas dadas"], [hoursText(d.minutes), "de aula"], [String(d.students), d.students === 1 ? "aluno atendido" : "alunos atendidos"], [String(d.newStudents), d.newStudents === 1 ? "aluno novo" : "alunos novos"]];
+const bw = (W - 2 * M - 40) / 2, bh = 200;
+stats.forEach(([v, l], i) => {
+const bx = M + (i % 2) * (bw + 40), by = 390 + Math.floor(i / 2) * (bh + 40);
+x.fillStyle = "rgba(24,36,60,.75)"; roundRectPath(x, bx, by, bw, bh, 32); x.fill();
+x.strokeStyle = "rgba(79,125,255,.35)"; x.lineWidth = 2; roundRectPath(x, bx, by, bw, bh, 32); x.stroke();
+x.fillStyle = "#4F7DFF"; x.font = font(800, 80); x.fillText(v, bx + 36, by + 110);
+x.fillStyle = "#E2E8F0"; x.font = font(600, 30); x.fillText(hiTr(l), bx + 36, by + 162);
+});
+// Barras por mês
+const gy = 390 + 2 * (bh + 40) + 30, gh = 220, gw = W - 2 * M, max = Math.max(1, ...d.perMonth), cw = gw / 12;
+x.fillStyle = "#94A3B8"; x.font = font(600, 28); x.fillText(hiTr("Aulas por mês"), M, gy);
+d.perMonth.forEach((v, i) => {
+const h = Math.round(v / max * (gh - 50)), bx = M + i * cw + 10, by = gy + 30 + (gh - 50 - h);
+x.fillStyle = i === d.bestMonth ? "#4F7DFF" : "rgba(79,125,255,.4)";
+if (h > 0) { roundRectPath(x, bx, by, cw - 20, h, Math.min(10, h / 2)); x.fill(); }
+x.fillStyle = "#94A3B8"; x.font = font(600, 24); x.textAlign = "center"; x.fillText(MONTH_FULL[i].slice(0, 1).toUpperCase(), bx + (cw - 20) / 2, gy + gh + 10); x.textAlign = "left";
+});
+let yy = gy + gh + 80;
+x.font = font(600, 32);
+if (d.bestMonth >= 0) { x.fillStyle = "#E2E8F0"; x.fillText(`${hiTr("Mês mais cheio")}: ${MONTH_FULL[d.bestMonth]}`, M, yy); yy += 52; }
+if (d.themes.length) { x.fillStyle = "#E2E8F0"; wrapCanvasText(x, `♪ ${d.themes.slice(0, 3).map(t => t[0]).join(", ")}`, W - 2 * M).slice(0, 2).forEach(l => { x.fillText(l, M, yy); yy += 46; }); }
+const p = appSettings.profile || {};
+x.fillStyle = "#94A3B8"; x.font = font(500, 28); x.textAlign = "center";
+x.fillText(p.name ? `${p.name} · Hi Teacher` : "Hi Teacher", W / 2, H - 60);
+x.textAlign = "left";
+return c;
+}
+// Início: de 1º de dezembro a 31 de janeiro, um cartão chamando a retrospectiva (some ao fechar, por aparelho).
+function renderYearReviewBox(){
+const box = document.getElementById("yearReviewBox");
+if (!box) return;
+const now = new Date(), m = now.getMonth();
+const y = m === 11 ? now.getFullYear() : m === 0 ? now.getFullYear() - 1 : 0;
+let seen = ""; try { seen = localStorage.getItem("jp_year_review_v1") || ""; } catch(e) {}
+if (!y || seen === String(y) || demoMode || !students.length) { box.innerHTML = ""; return; }
+box.innerHTML = `<div class="yr-home"><div class="yr-home-txt"><b>Sua retrospectiva de ${y} está pronta</b><span>Aulas, horas, alunos e o mês mais cheio do seu ano.</span></div><button type="button" class="btn-historico" id="yrOpen">Ver</button><button type="button" class="makeup-dismiss" id="yrHide" aria-label="Fechar">✕</button></div>`;
+box.querySelector("#yrOpen").onclick = () => openYearReview(y);
+box.querySelector("#yrHide").onclick = () => { try { localStorage.setItem("jp_year_review_v1", String(y)); } catch(e) {} renderYearReviewBox(); };
+}
+["btnYearReview", "btnYearReview2"].forEach(id => { const b = document.getElementById(id); if (b) b.onclick = () => openYearReview(); });
 
 // ===== Contrato de matrícula (8.34) =====
 // Modelo em appSettings.contractText (vazio = o padrão abaixo). O contrato de cada aluno fica em
@@ -19126,7 +19297,7 @@ const SETTINGS_FOLDERS = [
 { id: "aluno", icon: "user", title: "App do aluno", sub: "Chave para alunos e conteúdo", rows: ["rowStudentKey", "rowStudentContent"] },
 { id: "dados", icon: "save", title: "Dados e backup", sub: "Exportar, importar, restaurar", rows: ["rowExportarDados", "rowBackupReminder", "rowRestoreSnapshot", "rowImportarDados", "rowApagarDados"] },
 { id: "conta", icon: "logout", title: "Conta", sub: "Nuvem, meu plano, entrar como aluno, sair, excluir conta", rows: ["rowCloudSync", "rowMyPlan", "rowReferral", "rowPlanAdmin", "rowStudentMode", "rowSairConta", "rowDeleteAccount"] },
-{ id: "sobre", icon: "info", title: "Sobre o app", sub: "Primeiros passos, idioma, aparência, feedback, termos, versão", rows: ["rowOnboarding", "rowIdioma", "rowTema", "rowInstallApp", "rowFeedback", "rowTermos", "valVersao"] }
+{ id: "sobre", icon: "info", title: "Sobre o app", sub: "Ajuda, primeiros passos, idioma, aparência, feedback, termos, versão", rows: ["rowAjuda", "rowOnboarding", "rowIdioma", "rowTema", "rowInstallApp", "rowFeedback", "rowTermos", "valVersao"] }
 ];
 let settingsFolderCur = null;
 (function settingsFoldersBuild(){
@@ -21428,6 +21599,33 @@ if (appSettings.notifications.pendingEval) checkForLessonEvaluations();
 
 // --- Enviar feedback ---
 const FEEDBACK_EMAIL = "profjpleguizamon@gmail.com";
+// Ajuda (8.90): perguntas frequentes com busca, dentro do app.
+const HELP_FAQ = [
+["Como cadastro um aluno?", "Menu Alunos → Meus Alunos → botão +. Nome, dias e horário bastam para começar; valor, vencimento e duração ficam em \"Configurações avançadas\". Já tem uma planilha com os alunos? Use o botão de importar planilha (⇪) na mesma tela."],
+["A aula não aconteceu. Como marco?", "No Início, toque no card da aula e depois em \"Cancelar aula\" (antes do horário) ou \"Não teve aula\" (depois). Escolha o que aconteceu: remarcada, aluno faltou e avisou, faltou sem avisar, professor cancelou ou feriado. O app pergunta se vai repor. Errou? Toque em \"Desfazer\"."],
+["Esqueci de anotar uma aula, ou ela foi em outro dia.", "Abra a ficha do aluno → Histórico de aulas. \"+ Aula que não foi anotada\" põe uma aula em qualquer dia que já passou. Em cada aula, \"Mudar dia\" passa a aula para outro dia, com as anotações e a avaliação."],
+["Preciso marcar as aulas como dadas?", "Não. Aula que passou e não teve registro conta como dada sozinha. Você só marca quando não teve aula."],
+["Como marco que a mensalidade foi paga?", "No Início, em \"Mensalidades deste mês\" ou \"Mensalidades atrasadas\", toque no círculo ao lado do nome. Também dá na ficha do aluno, tocando no mês. Mudar o valor da mensalidade não mexe nos meses que já foram pagos."],
+["Como cobro pelo WhatsApp?", "Ao lado de cada mensalidade em aberto aparece \"Cobrar\", que abre o WhatsApp com a mensagem pronta. Precisa do telefone do aluno ou do responsável no cadastro. As mensagens podem ser mudadas em Configurações → Mensagens e lembretes."],
+["Feriados e férias contam como falta?", "Não. Os feriados nacionais (e os do seu estado) já viram \"sem aula\" sozinhos. Para férias e recesso: Configurações → Aulas e agenda → Férias e recesso, para todos ou só um aluno."],
+["Preciso avaliar toda aula?", "Não. Em Configurações → Avaliações e níveis dá para avaliar toda aula, a cada 15 dias, todo mês ou a cada 2 meses. Numa aula sem tempo, toque em \"Pular avaliação\"."],
+["Como meus alunos entram no app?", "Configurações → App do aluno → Chave para alunos. Mande a chave ao aluno: ele abre o Hi Teacher, toca em \"Sou aluno ou responsável\" e usa a chave. Você aceita o pedido, e ele vê só o que é dele."],
+["Como apresento slides na aula online?", "Menu Aulas → Slides da aula → +, e escolha o PDF (do PowerPoint, Canva ou Google Apresentações) ou fotos. Toque em ▶ para apresentar. L liga o laser, C a caneta; com o laser, a setinha ▲ embaixo traz a barra de volta. Os slides ficam só no aparelho onde você colocou."],
+["Meus dados ficam salvos se eu trocar de celular?", "Com a conta aberta, tudo vai para a nuvem e volta ao entrar com o mesmo e-mail em outro aparelho (os slides são a exceção: ficam no aparelho). Para ter uma cópia sua: Configurações → Dados e backup → Exportar dados."],
+["Dá para usar no modo claro?", "Sim: Configurações → Sobre o app → Aparência (Escuro, Claro ou igual ao celular)."],
+["Tenho uma escola com vários professores.", "Configurações → Escola. O dono cria a escola, os professores entram com a chave da escola e o dono aceita. O menu ganha a parte Escola, com professores, números e avisos."],
+["Encontrei um erro ou quero pedir uma função.", "Configurações → Sobre o app → Enviar feedback. Toda mensagem é lida."]
+];
+function openHelp(){
+const body = document.createElement("div");
+body.innerHTML = `<div class="field help-search"><input type="search" id="helpQ" placeholder="Buscar na ajuda" aria-label="Buscar na ajuda" autocomplete="off"></div>
+<div id="helpList">${HELP_FAQ.map(([q, a]) => `<details class="help-item" data-hq="${escapeHtml(plannerNorm(hiTr(q) + " " + hiTr(a)))}"><summary>${escapeHtml(q)}</summary><p>${escapeHtml(a)}</p></details>`).join("")}</div>
+<div class="empty" id="helpNone" hidden>Nada encontrado. Tente outra palavra ou use "Enviar feedback".</div>`;
+const q = body.querySelector("#helpQ");
+q.oninput = () => { const v = plannerNorm(q.value.trim()); let n = 0; body.querySelectorAll("[data-hq]").forEach(d => { const on = !v || d.dataset.hq.includes(v); d.hidden = !on; if (on) n++; }); body.querySelector("#helpNone").hidden = !!n; };
+openQuickModal("Ajuda", "Perguntas frequentes. Toque numa pergunta para ver a resposta.", body, null, "Fechar");
+}
+document.getElementById("rowAjuda").onclick = openHelp;
 document.getElementById("rowFeedback").onclick = () => {
 document.getElementById("feedbackText").value = "";
 document.getElementById("feedbackModal").classList.add("show");

@@ -540,6 +540,12 @@ Versão do app 8.46; o arquivo do servidor desta rodada é `supabase/schema-v8.4
 - As linhas "Meu plano", "Indique um professor" e "Assinaturas" (só do dono do app) estavam parando dentro da pasta Dados e backup, porque não estavam na lista de nenhuma pasta de Configurações. Agora ficam em **Conta**. Linha nova em Configurações: pôr o id dela na lista `rows` de uma pasta em `SETTINGS_FOLDERS`, senão ela cai em Dados e backup.
 - Dono do app = linha em `app_admins` com o e-mail com que ele entra (não é só o do arquivo SQL). Para incluir: `insert into public.app_admins (user_id) select id from auth.users where lower(email)=lower('EMAIL') on conflict do nothing;`
 
+## Retrospectiva do ano, prática em casa no painel e Ajuda (8.90)
+- Jp pediu "mais funções". Conferido no código e na lista de prioridades (itens 36 e 39) antes de fazer.
+- **Retrospectiva do ano** (`yearReviewData`, `openYearReview`, `drawYearReview`): Evolução Financeira e Estatísticas têm o botão; no Início, de 1º/12 a 31/01, um cartão "Sua retrospectiva de AAAA está pronta" (✕ esconde neste aparelho, `jp_year_review_v1` = ano). Números: aulas dadas (turma no mesmo dia e horário conta uma vez), horas (maior duração do horário), alunos atendidos, alunos novos (`entry` no ano), recebido (mesmo cálculo do resumo do imposto), reposições dadas, faltas, avaliadas, aulas por mês (mês mais cheio), temas mais dados (`taught`) e os 3 alunos com mais aulas. Escolhe o ano atual ou o anterior. "Imagem para compartilhar": PNG 1080×1350 no estilo do "Meu mês" do aluno, **sem nome de aluno e sem valores**.
+- **Painel da aula: prática em casa** (`homePracticeHTML`): para quem usa o app do aluno, linha "Em casa desde a aula de dd/mm: praticou N dias · X min · lição feita ✓ / lição não marcada como feita" (do caderno do aluno). Sem aula anterior, usa os últimos 7 dias. Quem não usa o app não vê nada.
+- **Ajuda** (`HELP_FAQ`, `openHelp`): Configurações → Sobre o app → "Ajuda e perguntas frequentes", 14 perguntas com busca. Ao mudar como algo funciona, atualizar a resposta.
+
 ## Aluno atualiza sozinho (8.89)
 - Jp não quer que os alunos vejam o aviso "Nova versão". No modo aluno (`body.student-mode`, fora da demonstração) o cartão não aparece (`pwaStudentNow`/`pwaStudentAuto`): se o app abriu há menos de 15 s, a versão nova entra na hora (recarrega); senão entra quando o aluno sai do app (tela escondida), desde que o cronômetro de estudo não esteja rodando (`#stuTimerChip` visível = espera a próxima saída). O professor continua vendo o aviso com "O que mudou".
 

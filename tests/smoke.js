@@ -176,6 +176,34 @@ async function page(browser, url, { session = false, seed = true } = {}) {
       check(r.unlinked, "8.88: apagar a apresentação tira da aula");
       check(!errs.length, "8.88: nenhum erro" + (errs.length ? " → " + errs[0] : ""));
       await p.close(); }
+    // 2e. 8.90: retrospectiva, prática em casa no painel, ajuda
+    { const { p, errs } = await page(browser, base);
+      const r = await p.evaluate(async () => {
+        hideAuthGate();
+        const out = {};
+        const s = students[0]; s.trackingSince = new Date().getFullYear() + "-01-05";
+        const d = yearReviewData(new Date().getFullYear());
+        out.review = d.lessons > 0 && d.minutes > 0 && d.students > 0;
+        openYearReview();
+        out.modal = document.querySelectorAll("#quickLessonBody .yr-tile").length >= 4;
+        const c = await drawYearReview(d); out.img = c.width === 1080;
+        closeQuickModal();
+        const real = journalForStudent;
+        journalForStudent = () => ({ v: 1, practice: [{ id: "a", at: new Date().toISOString(), min: 30 }] });
+        out.home = /praticou 1 dia/.test(homePracticeHTML(s, isoOf(new Date(Date.now() + 86400000))));
+        journalForStudent = real;
+        out.noJournal = homePracticeHTML(s, isoOf(new Date())) === "";
+        openHelp();
+        const q = document.getElementById("helpQ"); q.value = "slides"; q.oninput();
+        out.help = [...document.querySelectorAll("#helpList .help-item")].filter(x => !x.hidden).length >= 1 && document.querySelectorAll("#helpList .help-item").length > 10;
+        closeQuickModal();
+        return out;
+      });
+      check(r.review && r.modal && r.img, "8.90: retrospectiva do ano com imagem");
+      check(r.home && r.noJournal, "8.90: prática em casa no painel da aula");
+      check(r.help, "8.90: ajuda com busca");
+      check(!errs.length, "8.90: nenhum erro" + (errs.length ? " → " + errs[0] : ""));
+      await p.close(); }
     // 3. Planos
     { const { p, errs } = await page(browser, base);
       const today = new Date().toISOString().slice(0, 10);

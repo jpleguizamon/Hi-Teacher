@@ -9,7 +9,7 @@
 //  - Notificações (8.14): mostra o que a função send-push mandou e, ao tocar, abre (ou traz pra
 //    frente) o app já na página certa (?p=inicio | aulas | avisos | financeiro).
 const VERSION = new URL(self.location.href).searchParams.get("v") || "dev";
-const SW_REV = "8.89";   // sobe junto com o APP_VERSION quando o próprio service worker muda
+const SW_REV = "8.90";   // sobe junto com o APP_VERSION quando o próprio service worker muda
 const CACHE = `hi-teacher-${SW_REV}-${VERSION}`;
 const CORE = ["./", "./index.html", "./privacidade.html", "./privacy.html", "./i18n/en.js", "./manifest.webmanifest", "./icons/icon-192.png", "./icons/logo-text-light.png", "./icons/icon-512.png", "./icons/icon-maskable-512.png", "./icons/apple-touch-icon.png", "./icons/favicon-32.png", "./icons/logo-text.png", "./fonts/poppins-500.woff2", "./fonts/poppins-600.woff2", "./fonts/poppins-700.woff2"];
 const LIB_HOSTS = /(^|\.)(cdn\.jsdelivr\.net|cdn\.sheetjs\.com|unpkg\.com|tessdata\.projectnaptha\.com)$/;
@@ -24,14 +24,14 @@ self.addEventListener("activate", e => {
 });
 // Novidades desta versão (8.84): o app mostra no aviso "Nova versão". Trocar a cada versão.
 const NEWS = [
-  "Alunos não veem mais o aviso de versão nova: o app deles se atualiza sozinho",
-  "Slides ligados às aulas do Organizador",
-  "Apresentando com laser: a barra some e o laser continua; a setinha ▲ traz a barra de volta"
+  "Retrospectiva do ano: aulas, horas, alunos e o mês mais cheio, com imagem para compartilhar",
+  "Painel da aula mostra o que o aluno praticou em casa desde a última aula e se fez a lição",
+  "Ajuda com perguntas frequentes em Configurações → Sobre o app"
 ];
 const NEWS_EN = [
-  "Students no longer see the new-version notice: their app updates on its own",
-  "Slides linked to Lesson Organizer lessons",
-  "Presenting with the laser: the toolbar hides and the laser stays on; the ▲ brings the toolbar back"
+  "Year in review: lessons, hours, students and the busiest month, with an image to share",
+  "The lesson panel shows what the student practiced at home since the last lesson and whether the homework is done",
+  "Help with frequently asked questions in Settings → About the app"
 ];
 self.addEventListener("message", e => {
   const d = e.data || {};
