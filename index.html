@@ -9240,10 +9240,12 @@ const pointerMoveLaser = e => { const sr = stage.getBoundingClientRect(), x = e.
 const endDraw = () => { drawing = null; };
 stage.addEventListener("pointerup", endDraw); stage.addEventListener("pointercancel", endDraw);
 stage.addEventListener("pointerleave", () => { if (tool === "laser") laser.hidden = true; });
-const full = () => { try { if (document.fullscreenElement) document.exitFullscreen(); else (el.requestFullscreen || el.webkitRequestFullscreen).call(el); } catch(x) {} };
+// Tela cheia devolve uma promessa que pode ser recusada (sem toque, ou a apresentação já fechou): ignora.
+const quiet = r => { if (r && typeof r.catch === "function") r.catch(() => {}); };
+const full = () => { try { if (document.fullscreenElement) quiet(document.exitFullscreen()); else quiet((el.requestFullscreen || el.webkitRequestFullscreen).call(el)); } catch(x) {} };
 const close = () => {
 document.removeEventListener("keydown", onKey); window.removeEventListener("resize", fit); document.removeEventListener("fullscreenchange", fit);
-try { if (document.fullscreenElement) document.exitFullscreen(); } catch(x) {}
+try { if (document.fullscreenElement) quiet(document.exitFullscreen()); } catch(x) {}
 clearTimeout(hideT); cancelAnimationFrame(traf); urls.forEach(u => { if (u.startsWith("blob:")) URL.revokeObjectURL(u); }); el.remove();
 };
 const onKey = e => {

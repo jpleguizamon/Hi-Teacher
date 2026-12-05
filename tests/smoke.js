@@ -189,7 +189,7 @@ async function page(browser, url, { session = false, seed = true } = {}) {
         const c = await drawYearReview(d); out.img = c.width === 1080;
         closeQuickModal();
         const real = journalForStudent;
-        journalForStudent = () => ({ v: 1, practice: [{ id: "a", at: new Date().toISOString(), min: 30 }] });
+        journalForStudent = () => ({ v: 1, practice: [{ id: "a", at: new Date(Date.now() - 60000).toISOString(), min: 30 }] });
         out.home = /praticou 1 dia/.test(homePracticeHTML(s, isoOf(new Date(Date.now() + 86400000))));
         journalForStudent = real;
         out.noJournal = homePracticeHTML(s, isoOf(new Date())) === "";
