@@ -204,6 +204,29 @@ async function page(browser, url, { session = false, seed = true } = {}) {
       check(r.help, "8.90: ajuda com busca");
       check(!errs.length, "8.90: nenhum erro" + (errs.length ? " → " + errs[0] : ""));
       await p.close(); }
+    // 2f. 8.91: Histórico de aulas com as aulas pendentes por dia
+    { const { p, errs } = await page(browser, base);
+      const r = await p.evaluate(async () => {
+        hideAuthGate();
+        const out = {};
+        openPage("evaluation");
+        out.nav = document.querySelector('[data-page="evaluation"]').textContent.trim() === "Histórico de aulas";
+        setHistTab("pending");
+        const days = pendingLessonsByDay(), n = days.reduce((a, d) => a + d.items.length, 0);
+        out.list = n > 0 && document.querySelectorAll("#histPendingList .hist-day").length === Math.min(10, days.length);
+        out.badge = document.getElementById("histPendN").textContent === String(n > 99 ? "99+" : n);
+        document.querySelector("#histPendingList .hist-pend-row").click();
+        out.popup = document.getElementById("evalPopupModal").classList.contains("show") && document.querySelectorAll("#evalPopupContent .eval-popup-student").length === 1;
+        document.querySelectorAll("#evalPopupContent .star-input").forEach(si => { const h = si.querySelectorAll(".hit-right"); h[h.length - 1].click(); });
+        document.getElementById("evalPopupSave").click();
+        out.saved = pendingLessonsByDay().reduce((a, d) => a + d.items.length, 0) === n - 1;
+        setHistTab("students");
+        return out;
+      });
+      check(r.nav && r.list && r.badge, "8.91: Histórico de aulas com as aulas pendentes por dia");
+      check(r.popup && r.saved, "8.91: avaliar uma aula pendente pela página");
+      check(!errs.length, "8.91: nenhum erro" + (errs.length ? " → " + errs[0] : ""));
+      await p.close(); }
     // 3. Planos
     { const { p, errs } = await page(browser, base);
       const today = new Date().toISOString().slice(0, 10);

@@ -4565,5 +4565,20 @@
 "Buscar na ajuda": "Search help",
 "Nada encontrado. Tente outra palavra ou use \"Enviar feedback\".": "Nothing found. Try another word or use \"Send feedback\".",
 "Ajuda": "Help",
-"Perguntas frequentes. Toque numa pergunta para ver a resposta.": "Frequently asked questions. Tap a question to see the answer."
+"Perguntas frequentes. Toque numa pergunta para ver a resposta.": "Frequently asked questions. Tap a question to see the answer.",
+"Aulas que já aconteceram e ainda não foram avaliadas, do dia mais recente para o mais antigo. Toque numa aula para avaliar, ou em 'Avaliar o dia' para fazer as aulas daquele dia uma depois da outra. Se a avaliação não for toda aula (Configurações → Avaliações e níveis), só a primeira aula de cada período aparece aqui.": "Lessons that already happened and haven't been rated yet, from the most recent day to the oldest. Tap a lesson to rate it, or 'Rate the day' to rate that day's lessons one after another. If you don't rate every lesson (Settings → Assessments and levels), only the first lesson of each period shows up here.",
+"Aulas pendentes": "Lessons to rate",
+"Aulas pendentes por dia": "Lessons to rate by day",
+"Histórico de cada aluno": "Each student's history",
+"Meses antes do início escolhido aparecem apagados nos gráficos de Evolução Financeira, Quantitativa e das competências, em vez de parecerem um mês com resultado zero.": "Months before the chosen start appear grayed out on the Financial Growth, Student Growth and skills charts, instead of looking like a month with a zero result.",
+"Nenhuma aula pendente. Todas as aulas que já aconteceram estão avaliadas.": "No lessons to rate. Every lesson that already happened has been rated.",
+"1 aula pendente": "1 lesson to rate",
+"{0} aulas pendentes": "{0} lessons to rate",
+"Avaliar o dia": "Rate the day",
+"Avaliar ›": "Rate ›",
+"Mostrar dias mais antigos ({0})": "Show older days ({0})",
+"Avaliar aula de {0} às {1}": "Rate the lesson on {0} at {1}",
+"Aula {0} de {1}": "Lesson {0} of {1}",
+"Onde vejo as aulas que faltam avaliar?": "Where do I see the lessons I still need to rate?",
+"Menu Alunos → Histórico de aulas → Aulas pendentes. Lá ficam todas as aulas que já aconteceram sem avaliação, separadas por dia. Toque numa aula para avaliar, ou em \"Avaliar o dia\" para fazer todas daquele dia em seguida.": "Menu Students → Lesson history → Lessons to rate. It lists every lesson that already happened without a rating, grouped by day. Tap a lesson to rate it, or \"Rate the day\" to rate all of that day's lessons in a row."
 }

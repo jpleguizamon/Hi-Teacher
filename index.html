@@ -909,6 +909,24 @@ body.lead-open #authGate,body.lead-open #onboardingGate{display:none!important}
   .eval-row-right{width:100%;justify-content:flex-end}
 }
 .eval-popup-student-head{display:flex;flex-wrap:wrap;align-items:center;gap:0.5rem 0.625rem;margin-bottom:0.375rem}
+/* 8.91: Histórico de aulas (antiga Avaliação): abas e aulas pendentes por dia */
+.hist-tabs{margin:0 0 1.125rem}
+.hist-tab-n{display:inline-flex;align-items:center;justify-content:center;min-width:1.25rem;height:1.25rem;padding:0 0.375rem;border-radius:var(--radius-pill);background:var(--accent-fill);color:var(--accent-ink);font-size:0.6875rem;font-weight:800;line-height:1}
+.hist-tab-n[hidden]{display:none}
+.hist-list-label{margin-top:1.5rem}
+.hist-day{padding:0.875rem 1rem 0.375rem;border:0.0625rem solid var(--glass-border-soft);border-radius:var(--radius-lg);background:var(--glass-fill);box-shadow:var(--edge-light);margin-bottom:0.6875rem}
+.hist-day-head{display:flex;align-items:center;justify-content:space-between;gap:0.75rem;margin-bottom:0.5rem}
+.hist-day-date{font-weight:700;font-size:0.9375rem;color:var(--text)}
+.hist-day-rel{color:var(--accent)}
+.hist-day-sub{font-size:0.75rem;color:var(--muted);font-weight:600;margin-top:0.125rem}
+.hist-pend-row{display:flex;align-items:center;gap:0.625rem;width:100%;padding:0.5625rem 0;background:none;border:0;border-top:0.0625rem solid var(--hairline);border-radius:0;color:var(--text);text-align:left;cursor:pointer;font:inherit}
+.hist-pend-row .avatar-small{width:2rem;height:2rem;font-size:0.75rem;border-radius:var(--radius-sm)}
+.hist-pend-time{font-variant-numeric:tabular-nums;font-weight:700;font-size:0.8125rem;color:var(--text-2);min-width:2.75rem}
+.hist-pend-name{flex:1;min-width:0;font-weight:600;font-size:0.875rem;overflow-wrap:anywhere}
+.hist-pend-go{font-size:0.75rem;font-weight:700;color:var(--accent);white-space:nowrap}
+.hist-pend-row:hover .hist-pend-go{text-decoration:underline}
+.hist-empty{color:var(--muted);font-size:0.875rem;padding:1.25rem 0.5rem;text-align:center;line-height:1.5}
+.hist-more{display:block;margin:0.75rem auto 0}
 .eval-popup-student-head .name{min-width:0;overflow-wrap:break-word}
 .eval-popup-queue-indicator{font-size:0.6875rem;color:var(--muted);font-weight:700;margin-bottom:0.625rem;text-transform:uppercase;letter-spacing:.05em}
 .eval-popup-skip{display:block;width:100%;text-align:center;font-size:0.75rem;color:var(--muted);margin-top:0.375rem;text-decoration:underline;text-underline-offset:0.2em;cursor:pointer;background:none;border:none;padding:0.5rem}
@@ -2898,6 +2916,15 @@ body.pdf-open{overflow:hidden}
 </main>
 
 <main id="evaluationPage" style="display:none">
+<div class="choice-chips hist-tabs" id="histTabs">
+<button type="button" class="filter-chip" data-histtab="students">Por aluno</button>
+<button type="button" class="filter-chip" data-histtab="pending">Aulas pendentes<span class="hist-tab-n" id="histPendN" hidden></span></button>
+</div>
+<div id="histPendingView" style="display:none">
+<div class="page-title-bar" style="margin-top:0"><h2 class="page-title-text">Aulas pendentes por dia<button type="button" class="help-icon" data-help="Aulas que já aconteceram e ainda não foram avaliadas, do dia mais recente para o mais antigo. Toque numa aula para avaliar, ou em 'Avaliar o dia' para fazer as aulas daquele dia uma depois da outra. Se a avaliação não for toda aula (Configurações → Avaliações e níveis), só a primeira aula de cada período aparece aqui.">!</button></h2></div>
+<div id="histPendingList"></div>
+</div>
+<div id="histStudentsView">
 <div class="page-title-bar" style="margin-top:0"><h2 class="page-title-text">Gráfico das competências<button type="button" class="help-icon" data-help="Cada aula é avaliada pelos critérios definidos em Configurações (de início: pontualidade, prática, comprometimento e desenvolvimento). Aqui você acompanha a média mensal de cada aluno ou geral.">!</button></h2></div>
 
 <div class="perf-selector-card">
@@ -2940,7 +2967,9 @@ body.pdf-open{overflow:hidden}
 </div>
 <div class="perf-empty-hint" id="perfEmptyHint" style="display:none">Cadastre um aluno para ver o desempenho.</div>
 
+<div class="settings-group-label hist-list-label">Histórico de cada aluno</div>
 <div id="evaluationList"></div>
+</div>
 </main>
 
 <main id="evolutionFinancialPage" style="display:none">
@@ -3241,7 +3270,7 @@ body.pdf-open{overflow:hidden}
 </button>
 <div class="nav-sub">
 <button class="nav-item" data-page="students">Meus Alunos<span class="nav-badge" id="navStudentsBadge" style="display:none"></span></button>
-<button class="nav-item" data-page="evaluation">Avaliação</button>
+<button class="nav-item" data-page="evaluation">Histórico de aulas</button>
 <button class="nav-item" data-page="studentsPerformance">Desempenho</button>
 </div>
 </div>
@@ -3917,7 +3946,7 @@ body.pdf-open{overflow:hidden}
 <div class="modal-bg" id="chartsStartModal">
 <div class="modal">
 <h2>Início dos Gráficos</h2>
-<div class="field-hint" style="margin-bottom:0.875rem">Meses antes do início escolhido aparecem apagados nos gráficos de Evolução Financeira, Quantitativa e Avaliação, em vez de parecerem um mês com resultado zero.</div>
+<div class="field-hint" style="margin-bottom:0.875rem">Meses antes do início escolhido aparecem apagados nos gráficos de Evolução Financeira, Quantitativa e das competências, em vez de parecerem um mês com resultado zero.</div>
 <div class="field">
 <label>Mês</label>
 <div class="filter-chip-row" id="chartsStartMonthPicker">
@@ -4197,7 +4226,7 @@ const supabaseClient = (typeof supabase !== "undefined" && SUPABASE_CONFIGURED)
 // Todas as chaves do localStorage que guardam dados do app (as mesmas sincronizadas na nuvem).
 const CLOUD_SYNC_KEYS = ["jp_students_v5","jp_settings_v1","jp_earnings_v3","jp_student_counts_v1","jp_agenda_events_v1","jp_feedback_v1","jp_lesson_plans_v5","jp_goals_v1"];
 // Constantes usadas já na primeira renderização (ficam aqui em cima por causa da ordem de carga).
-const APP_VERSION = "8.90";
+const APP_VERSION = "8.91";
 // Idioma (8.42): troca entre português e inglês e recarrega. Fica guardado neste aparelho.
 function langSwitchLabel(){ return APP_LANG === "en" ? "🌐 Mudar para português" : "🌐 Switch to English"; }
 function langSwitch(){
@@ -17254,7 +17283,87 @@ updateBulkUI();
 
 }
 
+// ---------- Histórico de aulas (8.91): a antiga página "Avaliação" + aulas pendentes de cada dia ----------
+let histPendDays = 10;   // quantos dias com aula pendente aparecem antes de "Mostrar dias mais antigos"
+function histTab(){ try { return localStorage.getItem("jp_hist_tab_v1") === "pending" ? "pending" : "students"; } catch(e) { return "students"; } }
+function setHistTab(t){
+try { localStorage.setItem("jp_hist_tab_v1", t); } catch(e) {}
+histPendDays = 10;
+renderEvaluation();
+if (t === "students") renderPerformance();
+}
+// Todas as aulas que já aconteceram e esperam avaliação (alunos ativos), por dia, do mais recente ao mais antigo.
+function pendingLessonsByDay(){
+const days = new Map();
+students.filter(s => s.active !== false).forEach(s => {
+getStudentTimeline(s).forEach(entry => {
+if (entry.status !== "pending") return;
+const iso = isoFromBr(entry.date);
+if (!days.has(iso)) days.set(iso, []);
+days.get(iso).push({ student: s, entry, time: lessonTimeOf(s, entry) });
+});
+});
+return [...days].sort((a, b) => b[0].localeCompare(a[0])).map(([iso, items]) => ({ iso, items: items.sort((a, b) => a.time.localeCompare(b.time) || a.student.name.localeCompare(b.student.name)) }));
+}
+// Aulas de um dia em grupos por horário, no formato da janela de avaliação.
+function evalGroupsOf(items){
+const g = {};
+items.forEach(it => (g[it.time] ??= []).push({ student: it.student, entry: it.entry }));
+return Object.keys(g).sort().map(time => ({ time, date: g[time][0].entry.date, items: g[time] }));
+}
+function openPendingEval(groups){
+if (!groups.length) return;
+pendingEvalQueue = groups;
+evalQueueIndex = 0;
+openEvalPopup();
+}
+function histDayLabel(iso){
+const d = dateFromIso(iso), t = new Date(); t.setHours(0,0,0,0);
+const diff = Math.round((t - d) / 86400000);
+const rel = diff === 0 ? "Hoje" : diff === 1 ? "Ontem" : "";
+const date = brOf(d).slice(0, d.getFullYear() === t.getFullYear() ? 5 : 10);
+return `${rel ? `<span class="hist-day-rel">${rel}</span> · ` : ""}${DAY_NAMES[d.getDay()]}, ${date}`;
+}
+function renderHistPending(days){
+const box = document.getElementById("histPendingList");
+if (!days.length) { box.innerHTML = `<div class="hist-empty">Nenhuma aula pendente. Todas as aulas que já aconteceram estão avaliadas.</div>`; return; }
+const shown = days.slice(0, histPendDays);
+box.innerHTML = shown.map(day => `<div class="hist-day">
+<div class="hist-day-head">
+<div><div class="hist-day-date">${histDayLabel(day.iso)}</div><div class="hist-day-sub">${day.items.length === 1 ? "1 aula pendente" : `${day.items.length} aulas pendentes`}</div></div>
+${day.items.length > 1 ? `<button type="button" class="btn-edit-toggle" data-hday="${day.iso}">Avaliar o dia</button>` : ""}
+</div>
+${day.items.map((it, i) => `<button type="button" class="hist-pend-row" data-hp="${day.iso}|${i}">
+<span class="hist-pend-time">${escapeHtml(it.time)}</span>
+<span class="avatar-small">${escapeHtml(initials(it.student.name))}</span>
+<span class="hist-pend-name">${escapeHtml(it.student.name)}${it.entry.makeupId ? ` <span class="badge-makeup">${extraLabel(it.student, it.entry.makeupId)}</span>` : ""}</span>
+<span class="hist-pend-go">Avaliar ›</span>
+</button>`).join("")}
+</div>`).join("")
++ (days.length > histPendDays ? `<button type="button" class="btn-edit-toggle hist-more" id="histPendMore">Mostrar dias mais antigos (${days.length - histPendDays})</button>` : "");
+// Na hora do toque, recalcula (os dados podem ter mudado, ex.: sincronização) e acha a aula de novo.
+const dayNow = iso => pendingLessonsByDay().find(d => d.iso === iso);
+box.querySelectorAll("[data-hday]").forEach(b => b.onclick = () => { const d = dayNow(b.dataset.hday); if (d) openPendingEval(evalGroupsOf(d.items)); else renderEvaluation(); });
+box.querySelectorAll("[data-hp]").forEach(b => b.onclick = () => {
+const [iso, i] = b.dataset.hp.split("|"), old = days.find(d => d.iso === iso), it = old && old.items[Number(i)];
+const d = dayNow(iso), cur = it && d && d.items.find(x => x.student.id === it.student.id && (x.entry.makeupId || "") === (it.entry.makeupId || ""));
+if (cur) openPendingEval(evalGroupsOf([cur])); else renderEvaluation();
+});
+const more = document.getElementById("histPendMore");
+if (more) more.onclick = () => { histPendDays += 10; renderHistPending(days); };
+}
 function renderEvaluation(){
+const tab = histTab(), days = pendingLessonsByDay(), nPend = days.reduce((n, d) => n + d.items.length, 0);
+document.querySelectorAll("#histTabs [data-histtab]").forEach(b => {
+const on = b.dataset.histtab === tab;
+b.classList.toggle("selected", on); b.setAttribute("aria-pressed", on);
+if (!b.onclick) b.onclick = () => setHistTab(b.dataset.histtab);
+});
+const badge = document.getElementById("histPendN");
+badge.hidden = !nPend; badge.textContent = nPend > 99 ? "99+" : nPend;
+document.getElementById("histPendingView").style.display = tab === "pending" ? "" : "none";
+document.getElementById("histStudentsView").style.display = tab === "pending" ? "none" : "";
+if (tab === "pending") renderHistPending(days);
 const container = document.getElementById("evaluationList");
 container.innerHTML = "";
 const activeList = students.filter(s => s.active !== false).sort((a,b) => a.name.localeCompare(b.name));
@@ -19228,7 +19337,7 @@ document.getElementById(id).style.display = (id.replace("Page","")===mainOf) ? "
 });
 
 document.getElementById("dateLabel").textContent = {
-home:"Início", agenda:"Agenda", goals:"Metas", students:"Alunos", evaluation:"Avaliação",
+home:"Início", agenda:"Agenda", goals:"Metas", students:"Alunos", evaluation:"Histórico de aulas",
 evolutionFinancial:"Evolução Financeira", evolutionQuantitative:"Evolução Quantitativa", evolutionStats:"Estatísticas",
 studentsPerformance:"Desempenho", planner:"Organização de Aulas", slides:"Slides da aula", settings:"Configurações", announcements:"Avisos para os alunos", studentApp:"Liberar no app",
 school:"Início", schoolTeam:"Professores", schoolMoney:"Evolução Financeira da escola", schoolQty:"Evolução Quantitativa da escola", schoolStats:"Estatísticas da escola", schoolNotices:"Avisos da escola"
@@ -19257,7 +19366,7 @@ if(page==="home") renderHome();
 else if(page==="agenda") renderAgenda();
 else if(page==="goals") renderGoals();
 else if(page==="students") renderStudents();
-else if(page==="evaluation") { renderEvaluation(); renderPerformance(); }
+else if(page==="evaluation") { renderEvaluation(); if (histTab() === "students") renderPerformance(); }
 else if(page==="evolutionStats") renderStats();
 else if(page.startsWith("evolution")) renderEvolution();
 else if(page==="studentsPerformance") renderStudentsPerformance();
@@ -19270,7 +19379,7 @@ else if(page==="settings" && typeof renderSettingsSummary==="function") renderSe
 try { teacherBellUpdate(); } catch(e) {}
 }
 
-window.addEventListener("resize", () => { if (currentPage === "evolutionStats") return; if (currentPage.startsWith("evolution")) renderEvolution(); else if (currentPage==="evaluation") renderPerformance(); });
+window.addEventListener("resize", () => { if (currentPage === "evolutionStats") return; if (currentPage.startsWith("evolution")) renderEvolution(); else if (currentPage==="evaluation" && histTab() === "students") renderPerformance(); });
 
 function closeMenu(){document.getElementById("sidebar").classList.remove("open");document.getElementById("overlay").classList.remove("open")}
 document.getElementById("menuBtn").onclick=()=>{
@@ -20158,9 +20267,10 @@ return;
 }
 const group = pendingEvalQueue[evalQueueIndex];
 
-document.getElementById("evalPopupTitle").textContent = `Avaliar aula das ${group.time}`;
+const todayBr = brOf(new Date());
+document.getElementById("evalPopupTitle").textContent = group.date === todayBr ? `Avaliar aula das ${group.time}` : `Avaliar aula de ${group.date.slice(0,5)} às ${group.time}`;
 const indicator = document.getElementById("evalPopupQueueIndicator");
-indicator.textContent = pendingEvalQueue.length > 1 ? `Aula ${evalQueueIndex + 1} de ${pendingEvalQueue.length} hoje` : "";
+indicator.textContent = pendingEvalQueue.length < 2 ? "" : pendingEvalQueue.every(g => g.date === todayBr) ? `Aula ${evalQueueIndex + 1} de ${pendingEvalQueue.length} hoje` : `Aula ${evalQueueIndex + 1} de ${pendingEvalQueue.length}`;
 
 const container = document.getElementById("evalPopupContent");
 container.innerHTML = "";
@@ -21608,6 +21718,7 @@ const HELP_FAQ = [
 ["Como marco que a mensalidade foi paga?", "No Início, em \"Mensalidades deste mês\" ou \"Mensalidades atrasadas\", toque no círculo ao lado do nome. Também dá na ficha do aluno, tocando no mês. Mudar o valor da mensalidade não mexe nos meses que já foram pagos."],
 ["Como cobro pelo WhatsApp?", "Ao lado de cada mensalidade em aberto aparece \"Cobrar\", que abre o WhatsApp com a mensagem pronta. Precisa do telefone do aluno ou do responsável no cadastro. As mensagens podem ser mudadas em Configurações → Mensagens e lembretes."],
 ["Feriados e férias contam como falta?", "Não. Os feriados nacionais (e os do seu estado) já viram \"sem aula\" sozinhos. Para férias e recesso: Configurações → Aulas e agenda → Férias e recesso, para todos ou só um aluno."],
+["Onde vejo as aulas que faltam avaliar?", "Menu Alunos → Histórico de aulas → Aulas pendentes. Lá ficam todas as aulas que já aconteceram sem avaliação, separadas por dia. Toque numa aula para avaliar, ou em \"Avaliar o dia\" para fazer todas daquele dia em seguida."],
 ["Preciso avaliar toda aula?", "Não. Em Configurações → Avaliações e níveis dá para avaliar toda aula, a cada 15 dias, todo mês ou a cada 2 meses. Numa aula sem tempo, toque em \"Pular avaliação\"."],
 ["Como meus alunos entram no app?", "Configurações → App do aluno → Chave para alunos. Mande a chave ao aluno: ele abre o Hi Teacher, toca em \"Sou aluno ou responsável\" e usa a chave. Você aceita o pedido, e ele vê só o que é dele."],
 ["Como apresento slides na aula online?", "Menu Aulas → Slides da aula → +, e escolha o PDF (do PowerPoint, Canva ou Google Apresentações) ou fotos. Toque em ▶ para apresentar. L liga o laser, C a caneta; com o laser, a setinha ▲ embaixo traz a barra de volta. Os slides ficam só no aparelho onde você colocou."],
