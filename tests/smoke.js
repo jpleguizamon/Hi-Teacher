@@ -227,6 +227,39 @@ async function page(browser, url, { session = false, seed = true } = {}) {
       check(r.popup && r.saved, "8.91: avaliar uma aula pendente pela página");
       check(!errs.length, "8.91: nenhum erro" + (errs.length ? " → " + errs[0] : ""));
       await p.close(); }
+    // 2g. 8.92: Estudo do braço (formas da escala no violão, exercícios, liberação)
+    { const { p, errs } = await page(browser, base);
+      const r = await p.evaluate(async () => {
+        hideAuthGate();
+        const out = {};
+        startDemo(); demoSwitchInstrument("Violão"); stuOpenPage("chords");
+        chordTool.root = "G"; chordTool.scale = "maior"; chordTool.mode = "fret"; fretTool.reg = ""; stuRender();
+        const regs = fretRegions(7, "maior").map(x => `${x.L}${x.a}-${x.b}`).join(" ");
+        out.regs = regs === "E2-5 D4-8 C7-10 A9-13 G11-15";
+        out.penta = fretRegions(7, "penta").map(x => `${x.a}-${x.b}`).join(" ") === "0-3 2-5 4-8 7-10 9-12 12-15";
+        const bb = fretSpell("A#", 10, "maior");
+        out.spell = bb.root === "Bb" && Object.values(bb.key).filter(v => v === -1).length === 2;
+        out.board = !!document.querySelector("#fretBoard") && document.querySelectorAll("#stuMain [data-freg]").length === 6 && !!document.querySelector("#fretStaff svg");
+        out.ex = fretExList("maior").every(([k]) => fretExercise(k, fretRegions(7, "maior"), 0, 7, "maior").length > 0);
+        document.querySelector("#fretPlayBtn").click();
+        await new Promise(res => setTimeout(res, 400));
+        out.play = document.querySelector("#fretPlayBtn").textContent === "Parar";
+        document.querySelector("#fretPlayBtn").click();
+        out.stop = document.querySelector("#fretPlayBtn").textContent === "Tocar";
+        // aluno de verdade: sem a liberação não vê; com "b:on" vê
+        const keep = demoMode; demoMode = null;
+        stuCur.view = { ...stuCur.view, chords: ["s:maior"] }; chordTool.mode = "fret";
+        out.hidden = !chordsHTML().includes("Estudo do braço") && chordTool.mode === "scale";
+        stuCur.view = { ...stuCur.view, chords: ["s:maior", "b:on"] }; chordTool.mode = "fret";
+        out.shown = chordsHTML().includes('id="fretBoard"');
+        demoMode = keep;
+        return out;
+      });
+      check(r.regs && r.penta && r.spell, "8.92: formas da escala no braço e nomes das notas certos");
+      check(r.board && r.ex && r.play && r.stop, "8.92: braço, exercícios e tocar");
+      check(r.hidden && r.shown, "8.92: aluno só vê o estudo do braço liberado");
+      check(!errs.length, "8.92: nenhum erro" + (errs.length ? " → " + errs[0] : ""));
+      await p.close(); }
     // 3. Planos
     { const { p, errs } = await page(browser, base);
       const today = new Date().toISOString().slice(0, 10);

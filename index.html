@@ -1869,6 +1869,54 @@ label.goal-check{flex:1;width:auto;height:auto;border:none;border-radius:0;displ
 .fb-dot{fill:var(--accent-2)}
 .fb-dot.root{fill:var(--accent)}
 .fb-txt{fill:#FFFFFF;font-size:8px;font-weight:800}
+/* 8.92: Estudo do braço */
+.fret-sc{text-transform:lowercase}
+.fret-sub{color:var(--text-2);font-size:0.8125rem;font-weight:650;margin:-0.125rem 0 0.75rem}
+.fret-regs{margin-bottom:0.5rem}
+.fret-reg i{display:inline-block;width:0.5rem;height:0.5rem;border-radius:50%;background:var(--rc);margin-right:0.3125rem;vertical-align:0.0625rem}
+.fret-reg small{opacity:.65;font-weight:600;font-size:0.6875rem;margin-left:0.125rem}
+.fret-lbl .filter-chip{font-size:0.75rem;padding:0.375rem 0.75rem}
+.fbs-wrap{margin:0.625rem -0.375rem 0}
+.fbs-svg{display:block;width:100%;height:auto;max-width:34rem;margin:0 auto;-webkit-user-select:none;user-select:none}
+.fbs-fret{stroke:var(--faint);stroke-width:1.2;opacity:.7}
+.fbs-nut{stroke:var(--text-2);stroke-width:4}
+.fbs-str{stroke:var(--muted);opacity:.85}
+.fbs-no{fill:var(--muted);font-size:10px;font-weight:700}
+.fbs-inlay{fill:var(--faint);opacity:.45}
+.fbs-bar{opacity:.1}
+.fbs-bar.cur{opacity:.34}
+.fbs-n{cursor:pointer;transform-box:fill-box;transform-origin:center;transition:transform .12s ease-out}
+.fbs-n circle{fill:var(--bg-deep);stroke:var(--text-2);stroke-width:1.4}
+.fbs-n text{fill:var(--text);font-size:10px;font-weight:800;pointer-events:none}
+.fbs-n.root circle{fill:var(--accent);stroke:var(--accent)}
+.fbs-n.root text{fill:#FFFFFF}
+.fbs-n.dim{opacity:.3}
+.fbs-n.out circle{stroke-dasharray:2.5 2}
+.fbs-n.hot{transform:scale(1.28)}
+.fbs-n.hot circle{fill:#FBBF24;stroke:#FDE68A;filter:drop-shadow(0 0 0.375rem rgba(251,191,36,.75))}
+.fbs-n.hot text{fill:#1A1300}
+.fbs-trail{stroke:#FBBF24;stroke-width:3;stroke-linecap:round;opacity:.75}
+.fbs-slide{fill:#FBBF24;font-size:10px;font-weight:800}
+.fret-hint{margin-top:0.375rem;text-align:center}
+.fret-desc{color:var(--muted);font-size:0.8125rem;line-height:1.45;margin:0.625rem 0 0}
+.fs-wrap{padding:0.375rem 0.25rem}
+.fs-svg{width:100%;max-width:28rem;height:auto;display:block}
+.fs-head,.fs-beam,.fs-dot{fill:#0f172a}
+.fs-stem{stroke:#0f172a;stroke-width:1.2}
+.fs-head.hot{fill:var(--accent)}
+.fs-stem.hot{stroke:var(--accent)}
+.fs-flag,.fs-acc{fill:none;stroke:#0f172a;stroke-width:1.2;stroke-linecap:round}
+.fs-acc-b{stroke-width:2}
+.fs-rest{fill:none;stroke:#0f172a;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}
+.fs-slide{stroke:#0f172a;stroke-width:1}
+.fs-time{font:800 15px Georgia,"Times New Roman",serif;fill:#0f172a}
+.fs-8{font:700 9px Georgia,serif;fill:#0f172a}
+.fs-chord{font-size:12px;font-weight:800;fill:#0f172a}
+.fret-barno{text-align:center;color:var(--muted);font-size:0.75rem;min-height:1rem;margin-top:0.375rem}
+.fret-ctrl{display:flex;align-items:center;justify-content:center;gap:0.75rem;margin-top:0.625rem;flex-wrap:wrap}
+.fret-ctrl .metro-step{width:2.5rem;height:2.5rem;font-size:1.25rem}
+.fret-bpm{display:flex;flex-direction:column;align-items:center;min-width:3.25rem;font-weight:800;font-size:1.25rem;color:var(--heading);line-height:1.1}
+.fret-bpm small{font-size:0.625rem;color:var(--muted);font-weight:700}
 .ear-score{text-align:center;font-size:0.875rem;color:var(--text-2);margin:0.75rem 0 0}
 .ear-score b{color:var(--heading)}
 .ear-answers,.read-answers{display:grid;grid-template-columns:repeat(auto-fill,minmax(7rem,1fr));gap:0.5rem;margin-top:1rem}
@@ -4226,7 +4274,7 @@ const supabaseClient = (typeof supabase !== "undefined" && SUPABASE_CONFIGURED)
 // Todas as chaves do localStorage que guardam dados do app (as mesmas sincronizadas na nuvem).
 const CLOUD_SYNC_KEYS = ["jp_students_v5","jp_settings_v1","jp_earnings_v3","jp_student_counts_v1","jp_agenda_events_v1","jp_feedback_v1","jp_lesson_plans_v5","jp_goals_v1"];
 // Constantes usadas já na primeira renderização (ficam aqui em cima por causa da ordem de carga).
-const APP_VERSION = "8.91";
+const APP_VERSION = "8.92";
 // Idioma (8.42): troca entre português e inglês e recarrega. Fica guardado neste aparelho.
 function langSwitchLabel(){ return APP_LANG === "en" ? "🌐 Mudar para português" : "🌐 Switch to English"; }
 function langSwitch(){
@@ -7080,13 +7128,14 @@ document.getElementById("tunerStatus").textContent = voice
 : ok ? "Afinado ✓" : cents < 0 ? `${-cents} cents abaixo: aperte a corda` : `${cents} cents acima: afrouxe a corda`;
 document.querySelectorAll("[data-string]").forEach(b => b.classList.toggle("on", Number(b.dataset.string) === target));
 }
-function toolsStopAll(){ metroStop(); tunerStop(); seqStop(); breathStop(); }
+function toolsStopAll(){ metroStop(); tunerStop(); seqStop(); breathStop(); fretStop(); }
 // Só um som por vez: ligar uma ferramenta desliga as outras (menos o microfone da voz).
 function toolsStopAudio(except){
 if (except !== "metro") metroStop();
 if (except !== "tuner") tunerStop();
 if (except !== "seq") seqStop();
 if (except !== "breath") breathStop();
+if (except !== "fret") fretStop();
 }
 function metroHTML(){
 if (metro.accents.length !== metro.beats) metro.accents = metroDefaultAccents(metro.beats);
@@ -7535,12 +7584,18 @@ const scaleOk = (k, r) => on.has("s:" + k) || on.has(`s:${k}@${r}`);
 const myScales = on ? SCALE_TYPES.filter(([k]) => on.has("s:" + k) || KEY_ROOTS.some(([r]) => on.has(`s:${k}@${r}`))) : SCALE_TYPES;
 // O aluno escolhe entre os liberados; professor (Ver como) e demonstração veem tudo.
 const full = !on || view;
+// Estudo do braço (8.92): violão/guitarra; o aluno só vê com "b:on" (o professor libera).
+const fretOk = isGuitar && (full || on.has("b:on"));
+if (t.mode === "fret" && !fretOk) t.mode = "scale";
+const modeChips = `<div class="reason-chips"><button type="button" class="filter-chip${isChord ? " selected" : ""}" data-cmode="chord">Acordes</button><button type="button" class="filter-chip${t.mode === "scale" ? " selected" : ""}" data-cmode="scale">Escalas e Campo Harmônico</button>${fretOk ? `<button type="button" class="filter-chip${t.mode === "fret" ? " selected" : ""}" data-cmode="fret">Estudo do braço</button>` : ""}</div>`;
+const flatsRow = view ? `<div class="flats-row" id="flatsHold" role="button" tabindex="0"><span>Bemol entre parênteses (ex.: C# (Db))</span><span class="stu-status ${stuFlatsOn() ? "ok" : "off"}">${stuFlatsOn() ? "Liberado" : "Não liberado"}</span></div>` : "";
+if (t.mode === "fret") return fretHTML(t, { on, full, view, myScales, scaleOk, modeChips, flatsRow });
 if (isChord && !full) { if (!myChords.includes(t.sel)) t.sel = myChords[0] || null; if (t.sel) { const p = chordParse(t.sel); t.root = p.root; t.type = p.type; } }
 if (!isChord && !full) { if (!myScales.some(x => x[0] === t.scale)) t.scale = (myScales[0] || [])[0]; if (t.scale && !scaleOk(t.scale, t.root)) t.root = (KEY_ROOTS.find(([r]) => scaleOk(t.scale, r)) || KEY_ROOTS[0])[0]; }
 // 8.20: escala liberada só em alguns tons (matéria "Escala maior de Dó") mostra só esses tons.
 const myRoots = !isChord && !full && t.scale ? KEY_ROOTS.filter(([r]) => scaleOk(t.scale, r)) : KEY_ROOTS;
-let html = stuCard("", `<div class="reason-chips"><button type="button" class="filter-chip${isChord ? " selected" : ""}" data-cmode="chord">Acordes</button><button type="button" class="filter-chip${!isChord ? " selected" : ""}" data-cmode="scale">Escalas e Campo Harmônico</button></div>
-${view ? `<div class="flats-row" id="flatsHold" role="button" tabindex="0"><span>Bemol entre parênteses (ex.: C# (Db))</span><span class="stu-status ${stuFlatsOn() ? "ok" : "off"}">${stuFlatsOn() ? "Liberado" : "Não liberado"}</span></div>` : ""}
+let html = stuCard("", `${modeChips}
+${flatsRow}
 ${isChord ? (full ? `<div class="field"><label>Tom</label><div class="reason-chips key-chips">${KEY_ROOTS.map(([n]) => `<button type="button" class="filter-chip${t.root === n ? " selected" : ""}" data-croot="${n}">${escapeHtml(noteLabel(n))}</button>`).join("")}</div></div>
 <div class="field"><label>Tipo de acorde</label><div class="reason-chips">${CHORD_TYPES.map(([k, l]) => `<button type="button" class="filter-chip${t.type === k ? " selected" : ""}${on && !on.has("c:" + chordKeyOf(t.root, k)) ? " locked" : ""}" data-ctype="${k}">${l}</button>`).join("")}</div></div>`
 : myChords.length ? `<div class="field"><label>Seus acordes</label><div class="reason-chips">${myChords.map(k => `<button type="button" class="filter-chip${t.sel === k ? " selected" : ""}" data-csel="${escapeHtml(k)}">${escapeHtml(k)}</button>`).join("")}</div></div>` : "")
@@ -7602,12 +7657,14 @@ stuToast(isOn ? `${label}: tirado.` : `${label}: liberado para ${who}.`);
 }
 function chordsBind(main){
 const t = chordTool;
+fretStop();
 main.querySelectorAll("[data-cmode]").forEach(b => b.onclick = () => { t.mode = b.dataset.cmode; stuRender(); });
 main.querySelectorAll("[data-croot]").forEach(b => b.onclick = () => { t.root = b.dataset.croot; stuRender(); });
 main.querySelectorAll("[data-ctype]").forEach(b => b.onclick = () => { t.type = b.dataset.ctype; stuRender(); });
 main.querySelectorAll("[data-csel]").forEach(b => b.onclick = () => { t.sel = b.dataset.csel; stuRender(); });
 main.querySelectorAll("[data-cscale]").forEach(b => b.onclick = () => { t.scale = b.dataset.cscale; stuRender(); });
 main.querySelectorAll("[data-ctuning]").forEach(b => b.onclick = () => { tuner.mode = b.dataset.ctuning; stuRender(); });
+if (t.mode === "fret") fretBind(main);
 const pc = KEY_ROOTS.find(r => r[0] === t.root)[1], key = chordKeyOf(t.root, t.type);
 const playShape = id => { const sh = guitarShapes(t.root, pc, t.type).find(x => x.id === id); if (!sh) return; toolsStopAudio(); synthChord(shapeMidis(sh), getAudioCtx().currentTime + 0.05, 2.4, { strum: 0.035, vol: 0.3 }); };
 main.querySelectorAll("[data-shape]").forEach(b => b.onclick = () => playShape(b.dataset.shape));
@@ -7637,6 +7694,391 @@ appFeaturesDirty = true; closeQuickModal(); stuRender();
 }, "Cancelar", on ? "Esconder" : "Liberar");
 });
 void ct;
+}
+
+// ---------- Estudo do braço (8.92) ----------
+// A escala nas formas do CAGED (Dó, Lá, Sol, Mi e Ré) com o grau de cada nota; tocar acende
+// nota por nota no braço, com o compasso na pauta em cima; exercícios prontos por forma.
+// Só violão/guitarra na afinação normal. O aluno só vê depois que o professor libera ("b:on").
+// Janela de cada forma em casas, a partir do desenho do acorde maior (r = quanto o desenho
+// aberto subiu no braço). Ex.: Sol maior, forma de Dó = casas 7 a 10. As escalas menores usam
+// as formas da relativa maior com o nome do acorde menor (a forma de Dó vira a de Lá menor).
+const FRET_SCALES = ["maior", "menor", "penta", "pentam", "blues"];
+const FRET_MINOR = { menor: 1, pentam: 1, blues: 1 };
+const FRET_WIN = { C: [0, 3], A: [-1, 2], G: [0, 3], E: [-1, 2], D: [-1, 3] };
+const FRET_WIN7 = { A: [-1, 3], G: [-1, 3] };   // escalas de 7 notas: as formas de Lá e de Sol pegam uma casa a mais
+const FRET_MINOR_NAME = { C: "Am", A: "Gm", G: "Em", E: "Dm", D: "Cm" };
+const FRET_COLORS = { C: "#4F7DFF", A: "#A78BFA", G: "#2DD4BF", E: "#F59E0B", D: "#F472B6" };
+const FRET_DEG = ["1", "b2", "2", "b3", "3", "4", "b5", "5", "b6", "6", "b7", "7"];
+const FRET_TOP = 15;
+const fretTool = { reg: null, ex: "updown", bpm: 80, loop: false, names: false };
+let fretCur = null;   // o que está desenhado agora (sequência, posições no braço, grafia)
+const fretPlay = { on: false, seq: null, t0: 0, k: 0, e: 0.375, slots: 0, loop: false, timer: null, raf: 0, slot: -1, prev: null };
+function fretExList(scaleKey){
+const seven = SCALE_TYPES.find(x => x[0] === scaleKey)[2].length === 7, minor = !!FRET_MINOR[scaleKey];
+return [
+["updown", "Subir e descer", "Da nota mais grave à mais aguda da forma, e volta."],
+["g3", "Grupos de 3", "1 2 3, 2 3 4, 3 4 5… em colcheias: o acento muda de lugar a cada grupo."],
+["g4", "Grupos de 4", "1 2 3 4, 2 3 4 5… subindo e depois descendo."],
+seven ? ["thirds", "Terças", "Pulando uma nota da escala: 1 3, 2 4, 3 5…"] : ["thirds", "Saltos", "Pulando uma nota da escala: a 1ª com a 3ª, a 2ª com a 4ª…"],
+["triads", "Tríades", minor ? "Acordes do tom (i, VI, III, VII) arpejados nas 3 cordas mais agudas, em grupos de 3." : "Acordes do tom (I, vi, IV, V) arpejados nas 3 cordas mais agudas, em grupos de 3."],
+["shift", "Trocar de forma", "Sobe na forma e, na 3ª corda, desliza para a forma vizinha. Depois volta."],
+["diag", "Diagonal", "Atravessa 3 formas, duas cordas em cada, deslizando de uma para a outra."]
+];
+}
+// Grafia que se usa na prática (Bb maior em vez de A# maior), armadura e nome de cada nota.
+function fretSpell(rootName, pc, scaleKey){
+const parent = SCALE_TYPES.find(x => x[0] === (FRET_MINOR[scaleKey] ? "menor" : "maior"))[2];
+let root = rootName, sp = spellScale(root, pc, parent, false);
+if (sp.alt) { root = sp.alt[0]; sp = spellScale(root, pc, parent, false); }
+const key = {};
+sp.names.forEach(n => { key[SPELL_LETTERS.indexOf(n[0])] = (n.match(/#/g) || []).length - (n.slice(1).match(/b/g) || []).length; });
+const own = spellScale(root, pc, SCALE_TYPES.find(x => x[0] === scaleKey)[2], false);
+return { root, key, map: { ...sp.map, ...own.map } };
+}
+// As formas da escala no braço (casas 0 a 15), da mais grave para a mais aguda. A mesma forma
+// pode aparecer duas vezes (ex.: casas 0 a 3 e 12 a 15).
+function fretRegions(pc, scaleKey){
+const maj = FRET_MINOR[scaleKey] ? (pc + 3) % 12 : pc;
+const ivs = SCALE_TYPES.find(x => x[0] === scaleKey)[2], pcs = new Set(ivs.map(i => (pc + i) % 12));
+const out = [];
+SHAPE_BASE[""].forEach(([L, , ref]) => {
+const r0 = (maj - ref + 12) % 12, win = (ivs.length >= 7 && FRET_WIN7[L]) || FRET_WIN[L];
+[r0, r0 + 12].forEach(r => {
+const a = r + win[0], b = r + win[1];
+if (a < 0 || b > FRET_TOP) return;
+const notes = [];
+GUITAR_OPEN.forEach((open, s) => { for (let f = a; f <= b; f++) { const m = open + f; if (pcs.has(m % 12) && !notes.some(n => n.m === m)) notes.push({ s, f, m }); } });
+notes.sort((x, y) => x.m - y.m);
+// Nota da escala que ficou fora da janela (ex.: a 5ª diminuta do blues) entra uma casa ao lado,
+// na corda com menos notas (empate: a mais grave).
+for (let m = notes[0].m + 1; m < notes[notes.length - 1].m; m++) {
+if (!pcs.has(m % 12) || notes.some(n => n.m === m)) continue;
+let best = null;
+GUITAR_OPEN.forEach((open, s) => {
+const f = m - open;
+if (f < Math.max(0, a - 1) || f > Math.min(FRET_TOP, b + 1)) return;
+const sc = (f < a ? a - f : f - b) * 100 + notes.filter(n => n.s === s).length * 10 + s;
+if (!best || sc < best.sc) best = { sc, s, f };
+});
+if (best) notes.push({ s: best.s, f: best.f, m });
+}
+notes.sort((x, y) => x.m - y.m);
+out.push({ id: L + a, L, name: FRET_MINOR[scaleKey] ? FRET_MINOR_NAME[L] : L, a, b, notes, color: FRET_COLORS[L] });
+});
+});
+return out.sort((x, y) => x.a - y.a || x.b - y.b);
+}
+function fretRegionName(r, scaleKey){
+if (APP_LANG === "en") return r.name;
+return FRET_MINOR[scaleKey] ? `${SHAPE_PT[r.L === "C" ? "A" : r.L === "A" ? "G" : r.L === "G" ? "E" : r.L === "E" ? "D" : "C"]} menor` : SHAPE_PT[r.L];
+}
+function fretDefaultRegion(regs, scaleKey){
+const want = FRET_MINOR[scaleKey] ? "G" : "E";
+return regs.find(r => r.L === want && r.a >= 1) || regs.find(r => r.L === want) || regs[0];
+}
+// Sobe e depois desce sem repetir a nota de cima; o deslize (slide) vale nos dois sentidos.
+function fretUpDown(asc){
+const out = asc.map(n => ({ ...n }));
+for (let j = asc.length - 2; j >= 0; j--) out.push({ ...asc[j], slide: !!asc[j + 1].slide });
+return out;
+}
+// Caminho subindo corda por corda; plan[corda] = formas usadas nessa corda. Quando a corda
+// tem duas formas, a passagem da primeira para a segunda é um deslize.
+function fretPath(regs, plan, pcs){
+const seq = [];
+let last = -1;
+plan.forEach((ris, s) => {
+const wins = ris.map(i => regs[i]), inR = (f, r) => r.notes.some(x => x.s === s && x.f === f);
+for (let f = 0; f <= FRET_TOP; f++) {
+const m = GUITAR_OPEN[s] + f;
+if (!pcs.has(m % 12) || m <= last || !wins.some(r => inR(f, r))) continue;
+const prev = seq[seq.length - 1], n = { s, f, m };
+if (prev && prev.s === s && wins.length > 1 && inR(prev.f, wins[0]) && !inR(f, wins[0])) n.slide = true;
+seq.push(n); last = m;
+}
+});
+return seq;
+}
+// Tríade nas 3 cordas mais agudas (G, B, E), perto da forma escolhida.
+function fretTriad(chordPcs, R){
+const want = new Set(chordPcs.map(p => ((p % 12) + 12) % 12));
+const lo = Math.max(0, R.a - 1), hi = Math.min(FRET_TOP, R.b + 1), mid = (R.a + R.b) / 2;
+let best = null;
+for (let f3 = lo; f3 <= hi; f3++) for (let f4 = lo; f4 <= hi; f4++) for (let f5 = lo; f5 <= hi; f5++) {
+const fr = [f3, f4, f5], ms = fr.map((f, k) => GUITAR_OPEN[3 + k] + f), got = new Set(ms.map(m => m % 12));
+if (got.size !== 3 || [...got].some(p => !want.has(p))) continue;
+const nz = fr.filter(f => f > 0), span = nz.length ? Math.max(...nz) - Math.min(...nz) : 0;
+if (span > 3) continue;
+const score = fr.filter(f => f < R.a || f > R.b).length * 10 + span + Math.abs((f3 + f4 + f5) / 3 - mid);
+if (!best || score < best.score) best = { score, notes: fr.map((f, k) => ({ s: 3 + k, f, m: ms[k] })) };
+}
+return best && best.notes;
+}
+function fretExercise(ex, regs, i, pc, scaleKey){
+const pcs = new Set(SCALE_TYPES.find(x => x[0] === scaleKey)[2].map(v => (pc + v) % 12));
+const asc = regs[i].notes.map(n => ({ ...n }));
+const groups = (list, k) => { const out = []; for (let j = 0; j + k <= list.length; j++) list.slice(j, j + k).forEach((n, q) => out.push({ ...n, acc: q === 0 })); return out; };
+if (ex === "g3" || ex === "g4") { const k = ex === "g3" ? 3 : 4; return groups(asc, k).concat(groups(asc.slice().reverse(), k)); }
+if (ex === "thirds") { const out = []; [asc, asc.slice().reverse()].forEach(l => { for (let j = 0; j + 2 < l.length; j++) out.push({ ...l[j], acc: true }, { ...l[j + 2] }); }); return out; }
+if (ex === "triads") {
+const parent = HF_PARENT[scaleKey] || scaleKey, field = harmonicField(parent, pc, fretCur && fretCur.sp ? fretCur.sp.root : PC_SHARP[pc]);
+const prog = FRET_MINOR[scaleKey] ? [0, 5, 2, 6] : [0, 5, 3, 4], out = [];
+prog.forEach(d => {
+const c = field[d], v = c && fretTriad(c.notes, regs[i]);
+if (v) [0, 1, 2, 0, 1, 2, 0, 1].forEach((q, k) => out.push({ ...v[q], acc: k % 3 === 0, chord: k === 0 ? c.name : null }));
+});
+return out;
+}
+if (ex === "shift") {
+const j = i + 1 < regs.length ? i + 1 : i - 1;
+if (j < 0) return fretUpDown(asc);
+const lo = Math.min(i, j), hi = Math.max(i, j);
+return fretUpDown(fretPath(regs, [[lo], [lo], [lo], [lo, hi], [hi], [hi]], pcs));
+}
+if (ex === "diag") {
+const k = Math.min(i, regs.length - 3);
+if (k < 0) return fretUpDown(asc);
+return fretUpDown(fretPath(regs, [[k], [k, k + 1], [k + 1], [k + 1, k + 2], [k + 2], [k + 2]], pcs));
+}
+return fretUpDown(asc);
+}
+// ---- Desenho do braço ----
+function fretBoardSVG(regs, i, seq, pc, scaleKey, sp){
+const R = i >= 0 ? regs[i] : null;
+const pcs = new Set(SCALE_TYPES.find(x => x[0] === scaleKey)[2].map(v => (pc + v) % 12));
+let lo = 0, hi = FRET_TOP;
+if (R) {
+const fs = seq.map(n => n.f).concat([R.a, R.b]);
+lo = Math.max(0, Math.min(...fs) - 1); hi = Math.min(FRET_TOP, Math.max(...fs) + 1);
+while (hi - lo < 6) { if (lo > 0) lo--; if (hi - lo < 6 && hi < FRET_TOP) hi++; if (lo === 0 && hi === FRET_TOP) break; }
+}
+const L = Math.max(1, lo), cols = hi - L + 1, W = 360, x0 = lo === 0 ? 30 : 10, fw = (W - x0 - 8) / cols, sh = 28, y0 = 18, rr = Math.min(11.5, fw * 0.4);
+const X = f => f === 0 ? x0 - 15 : x0 + (f - L + 0.5) * fw, Y = s => y0 + (5 - s) * sh, H = y0 + 5 * sh + 28;
+const key = (s, f) => `${s}_${f}`;
+let svg = `<svg class="fbs-svg" id="fretBoard" viewBox="0 0 ${W} ${H}" role="img" aria-label="Braço do violão">`;
+[3, 5, 7, 9, 15].forEach(f => { if (f >= L && f <= hi) svg += `<circle cx="${X(f)}" cy="${y0 + 2.5 * sh}" r="3.2" class="fbs-inlay"/>`; });
+if (12 >= L && 12 <= hi) svg += `<circle cx="${X(12)}" cy="${y0 + 1.5 * sh}" r="3.2" class="fbs-inlay"/><circle cx="${X(12)}" cy="${y0 + 3.5 * sh}" r="3.2" class="fbs-inlay"/>`;
+for (let k = 0; k <= cols; k++) { const x = x0 + k * fw; svg += `<line x1="${x}" y1="${y0 - 7}" x2="${x}" y2="${y0 + 5 * sh + 7}" class="${k === 0 && L === 1 ? "fbs-nut" : "fbs-fret"}"/>`; }
+for (let s = 0; s < 6; s++) svg += `<line x1="${lo === 0 ? 4 : x0}" y1="${Y(s)}" x2="${W - 8}" y2="${Y(s)}" class="fbs-str" style="stroke-width:${(2.1 - s * 0.25).toFixed(2)}"/>`;
+for (let f = L; f <= hi; f++) svg += `<text x="${X(f)}" y="${H - 6}" text-anchor="middle" class="fbs-no">${f}</text>`;
+// Faixas das formas: a escolhida por cima, as vizinhas mais apagadas.
+const xMin = lo === 0 ? 4 : x0, xMax = W - 8;
+const show = regs.map((r, k) => [r, k]).filter(([, k]) => !R || Math.abs(k - i) <= 1).sort((a, b) => (a[1] === i) - (b[1] === i));
+const bh = rr * 2 - 3;
+svg += `<clipPath id="fretClip"><rect x="${xMin}" y="0" width="${xMax - xMin}" height="${H}"/></clipPath><g clip-path="url(#fretClip)">`;
+show.forEach(([r, k]) => {
+for (let s = 0; s < 6; s++) {
+const ns = r.notes.filter(n => n.s === s);
+if (!ns.length) continue;
+const xa = X(Math.min(...ns.map(n => n.f))) - rr, xb = X(Math.max(...ns.map(n => n.f))) + rr;
+if (xb < xMin || xa > xMax) continue;
+svg += `<rect x="${xa.toFixed(1)}" y="${(Y(s) - bh / 2).toFixed(1)}" width="${(xb - xa).toFixed(1)}" height="${bh.toFixed(1)}" rx="${(bh / 2).toFixed(1)}" fill="${r.color}" class="fbs-bar${!R || k === i ? " cur" : ""}"/>`;
+}
+});
+svg += `</g>`;
+svg += `<line id="fretTrail" class="fbs-trail" x1="0" y1="0" x2="0" y2="0" visibility="hidden"/><text id="fretSlide" class="fbs-slide" text-anchor="middle" visibility="hidden">slide</text>`;
+const inSeq = new Set(seq.map(n => key(n.s, n.f))), inReg = new Set((R ? R.notes : []).map(n => key(n.s, n.f)));
+const pos = {};
+for (let s = 0; s < 6; s++) for (let f = lo; f <= hi; f++) {
+const m = GUITAR_OPEN[s] + f, k = key(s, f), isScale = pcs.has(m % 12);
+if (!isScale && !inSeq.has(k)) continue;
+if (R && f === 0 && !inSeq.has(k) && !inReg.has(k)) continue;
+const cls = ["fbs-n"];
+if (m % 12 === pc) cls.push("root");
+if (R && !inSeq.has(k) && !inReg.has(k)) cls.push("dim");
+if (!isScale) cls.push("out");
+const lbl = fretTool.names ? (sp.map[m % 12] || pcName(m % 12)) : FRET_DEG[(m - pc + 120) % 12];
+pos[k] = [X(f), Y(s)];
+svg += `<g class="${cls.join(" ")}" id="fn${k}" data-m="${m}"><circle cx="${X(f).toFixed(1)}" cy="${Y(s)}" r="${rr.toFixed(1)}"/><text x="${X(f).toFixed(1)}" y="${(Y(s) + 3.6).toFixed(1)}" text-anchor="middle"${lbl.length > 2 ? ` style="font-size:8.5px"` : ""}>${escapeHtml(lbl)}</text></g>`;
+}
+return { svg: svg + `</svg>`, pos };
+}
+// ---- Pauta: um compasso 4/4 em colcheias, escrito uma oitava acima (como se escreve violão) ----
+function fretAccSVG(acc, x, y){
+if (acc === 1) return `<path d="M${x + 1.6} ${y - 7}v14M${x + 4.6} ${y - 8}v14" class="fs-acc"/><path d="M${x} ${y - 1.6}l6.4-1.8M${x} ${y + 3}l6.4-1.8" class="fs-acc fs-acc-b"/>`;
+if (acc === -1) return `<path d="M${x + 1} ${y - 10}v13.5c3-1.2 5.4-3 5.4-5.2 0-2-2.6-2.4-5.4-0.4" class="fs-acc"/>`;
+if (acc === 0) return `<path d="M${x + 1} ${y - 7}v10M${x + 5} ${y - 3}v10" class="fs-acc"/><path d="M${x + 1} ${y - 1}l4-1.3M${x + 1} ${y + 3.3}l4-1.3" class="fs-acc fs-acc-b"/>`;
+if (acc === 2) return `<path d="M${x} ${y - 3}l6 6M${x} ${y + 3}l6-6" class="fs-acc fs-acc-b"/>`;
+if (acc === -2) return fretAccSVG(-1, x - 6, y) + fretAccSVG(-1, x, y);
+return "";
+}
+function fretWritten(m, sp){
+const name = sp.map[m % 12] || pcName(m % 12), li = SPELL_LETTERS.indexOf(name[0]);
+const acc = (name.match(/#/g) || []).length - (name.slice(1).match(/b/g) || []).length;
+const wm = m + 12, oct = Math.floor((wm - acc - LETTER_PC[li]) / 12) - 1;
+return { li, acc, dia: oct * 7 + li };
+}
+function fretStaffSVG(seq, bar, hot, sp){
+const W = 340, H = 132, gap = 8, top = 46, yOf = d => top + (38 - d) * gap / 2;
+let s = `<svg class="fs-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="Pauta">`;
+for (let k = 0; k < 5; k++) s += `<line x1="4" y1="${top + k * gap}" x2="${W - 4}" y2="${top + k * gap}" class="st-line"/>`;
+s += `<line x1="${W - 4}" y1="${top}" x2="${W - 4}" y2="${top + 4 * gap}" class="st-line"/>`;
+s += `<g transform="translate(9 ${top - 14.7}) scale(0.7)"><path class="st-clef" d="M17 70 C10 72 8 64 13 62 C17 60 20 65 17 68 M17 68 C19 48 12 18 17 4 C20 -4 27 1 23 9 C18 19 4 26 5 41 C6 52 19 54 24 46 C28 39 21 31 15 36 C11 40 14 45 18 45"/></g><text x="20.5" y="${top + 47}" text-anchor="middle" class="fs-8">8</text>`;
+let kx = 32;
+[3, 0, 4, 1, 5, 2, 6].forEach(l => { if (sp.key[l] === 1) { s += fretAccSVG(1, kx, yOf({ 3: 38, 0: 35, 4: 39, 1: 36, 5: 33, 2: 37, 6: 34 }[l])); kx += 7.5; } });
+[6, 2, 5, 1, 4, 0, 3].forEach(l => { if (sp.key[l] === -1) { s += fretAccSVG(-1, kx, yOf({ 6: 34, 2: 37, 5: 33, 1: 36, 4: 32, 0: 35, 3: 31 }[l])); kx += 7; } });
+s += `<text x="${kx + 7}" y="${top + 14}" text-anchor="middle" class="fs-time">4</text><text x="${kx + 7}" y="${top + 30}" text-anchor="middle" class="fs-time">4</text>`;
+const nx0 = kx + 22, step = (W - 8 - nx0) / 8, barAcc = {};
+const notes = [];
+for (let j = 0; j < 8; j++) {
+const n = seq[bar * 8 + j], x = nx0 + (j + 0.5) * step;
+if (!n) { notes.push(null); continue; }
+const w = fretWritten(n.m, sp), y = yOf(w.dia);
+const cur = w.dia in barAcc ? barAcc[w.dia] : (sp.key[w.li] || 0);
+notes.push({ n, x, y, dia: w.dia, acc: w.acc !== cur ? w.acc : null, j });
+barAcc[w.dia] = w.acc;
+}
+if (seq[bar * 8] && seq[bar * 8].chord) s += `<text x="${nx0}" y="12" class="fs-chord">${escapeHtml(seq[bar * 8].chord)}</text>`;
+for (let p = 0; p < 4; p++) {
+const a = notes[2 * p], b = notes[2 * p + 1], pair = [a, b].filter(Boolean);
+const xr = nx0 + (2 * p + 1) * step;
+if (!pair.length) { s += `<path d="M${xr - 3} ${top + 4} l6 7 l-6 6 l6 7 q-8 -3 -4 7" class="fs-rest"/>`; continue; }
+const up = pair.reduce((t, q) => t + q.dia, 0) / pair.length < 34;
+const tip = up ? Math.min(...pair.map(q => q.y)) - 25 : Math.max(...pair.map(q => q.y)) + 25;
+pair.forEach(q => {
+const hotC = q.j === hot ? " hot" : "";
+if (q.dia <= 28) for (let d = 28; d >= q.dia; d -= 2) s += `<line x1="${q.x - 8}" y1="${yOf(d)}" x2="${q.x + 8}" y2="${yOf(d)}" class="st-line"/>`;
+if (q.dia >= 40) for (let d = 40; d <= q.dia; d += 2) s += `<line x1="${q.x - 8}" y1="${yOf(d)}" x2="${q.x + 8}" y2="${yOf(d)}" class="st-line"/>`;
+if (q.acc !== null) s += fretAccSVG(q.acc, q.x - 15, q.y);
+s += `<ellipse cx="${q.x.toFixed(1)}" cy="${q.y}" rx="5.2" ry="3.9" transform="rotate(-20 ${q.x.toFixed(1)} ${q.y})" class="fs-head${hotC}"/>`;
+const sx = up ? q.x + 4.6 : q.x - 4.6;
+s += `<line x1="${sx.toFixed(1)}" y1="${q.y}" x2="${sx.toFixed(1)}" y2="${tip}" class="fs-stem${hotC}"/>`;
+if (q.n.acc) s += `<path d="M${q.x - 4} ${up ? q.y + 8 : q.y - 12} l8 2.5 l-8 2.5" class="fs-acc"/>`;
+const prev = q.j > 0 ? notes[q.j - 1] : null;
+if (q.n.slide && prev) s += `<line x1="${prev.x + 6}" y1="${prev.y}" x2="${q.x - 7}" y2="${q.y}" class="fs-slide"/>`;
+});
+if (pair.length === 2) { const x1 = (up ? a.x + 4.6 : a.x - 4.6) - 0.7, x2 = (up ? b.x + 4.6 : b.x - 4.6) + 0.7, d = up ? 3.5 : -3.5; s += `<path d="M${x1.toFixed(1)} ${tip} L${x2.toFixed(1)} ${tip} L${x2.toFixed(1)} ${tip + d} L${x1.toFixed(1)} ${tip + d} Z" class="fs-beam"/>`; }
+else {
+const q = pair[0], sx = up ? q.x + 4.6 : q.x - 4.6;
+s += up ? `<path d="M${sx.toFixed(1)} ${tip} q2 6 7 9 q-3-3-7-4" class="fs-flag"/>` : `<path d="M${sx.toFixed(1)} ${tip} q2 -6 7 -9 q-3 3-7 4" class="fs-flag"/>`;
+const other = notes[2 * p] ? 2 * p + 1 : 2 * p, ox = nx0 + (other + 0.5) * step;
+s += `<circle cx="${ox - 2}" cy="${top + 12}" r="2.3" class="fs-dot"/><path d="M${ox - 2} ${top + 12.5} q3.5 1.5 6.5-2.5 l-4.5 14" class="fs-rest"/>`;
+}
+}
+return s + `</svg>`;
+}
+// ---- Tocar acendendo ----
+function fretMark(slot){
+const board = document.getElementById("fretBoard");
+if (!board || !fretCur) return;
+board.querySelectorAll(".fbs-n.hot").forEach(g => g.classList.remove("hot"));
+const trail = document.getElementById("fretTrail"), slideTxt = document.getElementById("fretSlide");
+const seq = fretCur.seq, bar = slot < 0 ? 0 : Math.floor(slot / 8), bars = Math.max(1, Math.ceil(seq.length / 8));
+const st = document.getElementById("fretStaff");
+if (st) st.innerHTML = fretStaffSVG(seq, bar, slot < 0 ? -1 : slot % 8, fretCur.sp);
+const no = document.getElementById("fretBarNo");
+if (no) no.textContent = bars > 1 ? `Compasso ${bar + 1} de ${bars}` : "";
+const n = slot >= 0 ? seq[slot] : null;
+if (!n) { if (slot < 0) { trail.setAttribute("visibility", "hidden"); slideTxt.setAttribute("visibility", "hidden"); fretPlay.prev = null; } return; }
+const g = document.getElementById(`fn${n.s}_${n.f}`);
+if (g) g.classList.add("hot");
+const p = fretCur.pos[`${n.s}_${n.f}`], q = fretPlay.prev && fretCur.pos[`${fretPlay.prev.s}_${fretPlay.prev.f}`];
+if (p && q) {
+trail.setAttribute("x1", q[0]); trail.setAttribute("y1", q[1]); trail.setAttribute("x2", p[0]); trail.setAttribute("y2", p[1]); trail.setAttribute("visibility", "visible");
+slideTxt.setAttribute("x", (p[0] + q[0]) / 2); slideTxt.setAttribute("y", Math.min(p[1], q[1]) - 15); slideTxt.setAttribute("visibility", n.slide ? "visible" : "hidden");
+} else { trail.setAttribute("visibility", "hidden"); slideTxt.setAttribute("visibility", "hidden"); }
+fretPlay.prev = n;
+}
+function fretStop(){
+if (fretPlay.timer) clearInterval(fretPlay.timer);
+if (fretPlay.raf) cancelAnimationFrame(fretPlay.raf);
+const was = fretPlay.on;
+Object.assign(fretPlay, { on: false, timer: null, raf: 0, slot: -1, prev: null });
+if (was) { fretMark(-1); const b = document.getElementById("fretPlayBtn"); if (b) b.textContent = "Tocar"; }
+}
+function fretStart(){
+if (!fretCur || !fretCur.seq.length) return;
+const seq = fretCur.seq;
+fretStop(); toolsStopAudio();
+const ctx = getAudioCtx();
+Object.assign(fretPlay, { on: true, seq, e: 30 / fretTool.bpm, slots: Math.ceil(seq.length / 8) * 8, t0: ctx.currentTime + 0.15, k: 0, loop: fretTool.loop, slot: -1, prev: null });
+const sched = () => {
+const now = ctx.currentTime;
+while (fretPlay.on) {
+const k = fretPlay.k, t = fretPlay.t0 + k * fretPlay.e;
+if (t > now + 0.18 || (!fretPlay.loop && k >= fretPlay.slots)) break;
+const n = seq[k % fretPlay.slots];
+if (n) synthNote(n.m, t, Math.max(0.3, fretPlay.e * 1.7), { inst: "guitar", vol: n.acc ? 0.32 : 0.21 });
+fretPlay.k++;
+}
+};
+sched();
+fretPlay.timer = setInterval(sched, 30);
+const frame = () => {
+if (!fretPlay.on) return;
+const el = ctx.currentTime - fretPlay.t0;
+if (!fretPlay.loop && el >= fretPlay.slots * fretPlay.e + 0.25) { fretStop(); return; }
+const slot = el < 0 ? -1 : Math.floor(el / fretPlay.e) % fretPlay.slots;
+if (slot !== fretPlay.slot && slot >= 0) { fretPlay.slot = slot; fretMark(slot); }
+fretPlay.raf = requestAnimationFrame(frame);
+};
+fretPlay.raf = requestAnimationFrame(frame);
+const b = document.getElementById("fretPlayBtn"); if (b) b.textContent = "Parar";
+}
+// ---- Tela ----
+function fretHTML(t, o){
+const scales = (o.full ? SCALE_TYPES : o.myScales).filter(([k]) => FRET_SCALES.includes(k));
+let html = stuCard("", `${o.modeChips}${o.flatsRow}`);
+if (!scales.length) return html + stuCard("", `<div class="stu-empty">${o.view ? "Libere uma escala (maior, menor, pentatônica ou blues) para este aluno ver no braço." : "O professor vai liberar as escalas conforme as aulas."}</div>`);
+if (!scales.some(([k]) => k === t.scale)) t.scale = scales[0][0];
+const roots = o.full ? KEY_ROOTS : KEY_ROOTS.filter(([r]) => o.scaleOk(t.scale, r));
+if (!roots.some(([r]) => r === t.root)) t.root = roots[0][0];
+html = stuCard("", `${o.modeChips}${o.flatsRow}
+<div class="field"><label>Tom</label><div class="reason-chips key-chips">${roots.map(([n]) => `<button type="button" class="filter-chip${t.root === n ? " selected" : ""}" data-croot="${n}">${escapeHtml(noteLabel(n))}</button>`).join("")}</div></div>
+<div class="field"><label>Escala</label><div class="reason-chips">${scales.map(([k, l]) => `<button type="button" class="filter-chip${t.scale === k ? " selected" : ""}" data-cscale="${k}">${l}</button>`).join("")}</div></div>`);
+const pc = KEY_ROOTS.find(r => r[0] === t.root)[1], def = SCALE_TYPES.find(x => x[0] === t.scale);
+const sp = fretSpell(t.root, pc, t.scale), regs = fretRegions(pc, t.scale);
+fretCur = { sp, seq: [], pos: {} };
+let i = fretTool.reg === "all" ? -1 : regs.findIndex(r => r.id === fretTool.reg);
+if (i < 0 && fretTool.reg !== "all") { i = regs.indexOf(fretDefaultRegion(regs, t.scale)); fretTool.reg = regs[i].id; }
+const exList = fretExList(t.scale);
+if (!exList.some(x => x[0] === fretTool.ex)) fretTool.ex = "updown";
+const seq = i >= 0 ? fretExercise(fretTool.ex, regs, i, pc, t.scale) : [];
+const board = fretBoardSVG(regs, i, seq, pc, t.scale, sp);
+fretCur = { sp, seq, pos: board.pos, pc };
+const R = i >= 0 ? regs[i] : null, released = o.on && o.on.has("b:on");
+const nb = R ? [i > 0 ? `<span>${escapeHtml(regs[i - 1].name)} à esquerda</span>` : "", i + 1 < regs.length ? `<span>${escapeHtml(regs[i + 1].name)} à direita</span>` : ""].filter(Boolean) : [];
+const sub = R ? `Forma de ${fretRegionName(R, t.scale)} · casas ${R.a} a ${R.b}` : "Todas as formas da escala no braço";
+html += stuCard("", `<div class="chord-head${o.view && !released ? " locked" : ""}" id="fretHold"${o.view ? ` role="button" tabindex="0"` : ""}><div class="chord-title">${escapeHtml(noteLabel(t.root))} <span class="fret-sc">${escapeHtml(def[1])}</span></div>${o.view ? `<span class="stu-status ${released ? "ok" : "off"}">${released ? "Liberado" : "Não liberado"}</span>` : ""}</div>
+${o.view ? `<div class="rules-small">Segure o dedo no nome para liberar ou tirar o estudo do braço deste aluno.</div>` : ""}
+<div class="fret-sub">${escapeHtml(sub)}</div>
+<div class="reason-chips fret-regs">${regs.map(r => `<button type="button" class="filter-chip fret-reg${r.id === fretTool.reg ? " selected" : ""}" data-freg="${r.id}" style="--rc:${r.color}"><i></i>${escapeHtml(r.name)}<small>${r.a}–${r.b}</small></button>`).join("")}<button type="button" class="filter-chip${fretTool.reg === "all" ? " selected" : ""}" data-freg="all">Braço todo</button></div>
+<div class="reason-chips fret-lbl"><button type="button" class="filter-chip${fretTool.names ? "" : " selected"}" data-flbl="deg">Graus</button><button type="button" class="filter-chip${fretTool.names ? " selected" : ""}" data-flbl="names">Notas</button></div>
+${chordTuning() !== "guitar" ? `<div class="rules-small">O estudo do braço usa a afinação normal (E A D G B E).</div>` : ""}
+<div class="fbs-wrap">${board.svg}</div>
+<div class="rules-small fret-hint"><span>Toque numa nota para ouvir.</span>${nb.length ? ` <span>Vizinhas:</span> ${nb.join(" · ")}` : ""}</div>`);
+if (!R) return html + stuCard("Exercícios", `<div class="stu-muted">Escolha uma forma para ver os exercícios e tocar.</div>`);
+const ex = exList.find(x => x[0] === fretTool.ex), bars = Math.max(1, Math.ceil(seq.length / 8));
+html += stuCard("Exercícios", `<div class="reason-chips">${exList.map(([k, l]) => `<button type="button" class="filter-chip${fretTool.ex === k ? " selected" : ""}" data-fex="${k}">${l}</button>`).join("")}</div>
+<div class="fret-desc">${escapeHtml(ex[2])}</div>
+<div class="staff-wrap fs-wrap"><div id="fretStaff">${fretStaffSVG(seq, 0, -1, sp)}</div></div>
+<div class="fret-barno" id="fretBarNo">${bars > 1 ? `Compasso 1 de ${bars}` : ""}</div>
+<div class="fret-ctrl"><button type="button" class="metro-step" data-fbpm="-5" aria-label="Mais devagar">−</button><div class="fret-bpm"><span id="fretBpm">${fretTool.bpm}</span><small>BPM</small></div><button type="button" class="metro-step" data-fbpm="5" aria-label="Mais rápido">+</button><button type="button" class="filter-chip${fretTool.loop ? " selected" : ""}" id="fretLoop" aria-pressed="${fretTool.loop}">Repetir</button></div>
+<div class="actions"><button class="save" id="fretPlayBtn">Tocar</button></div>`);
+return html;
+}
+function fretBind(main){
+try { soundPreload("guitar"); } catch(e) {}
+main.querySelectorAll("[data-freg]").forEach(b => b.onclick = () => { fretTool.reg = b.dataset.freg; stuRender(); });
+main.querySelectorAll("[data-flbl]").forEach(b => b.onclick = () => { fretTool.names = b.dataset.flbl === "names"; stuRender(); });
+main.querySelectorAll("[data-fex]").forEach(b => b.onclick = () => { fretTool.ex = b.dataset.fex; stuRender(); });
+main.querySelectorAll("[data-fbpm]").forEach(b => b.onclick = () => {
+fretTool.bpm = Math.max(40, Math.min(220, fretTool.bpm + Number(b.dataset.fbpm)));
+const v = main.querySelector("#fretBpm"); if (v) v.textContent = fretTool.bpm;
+if (fretPlay.on) fretStart();
+});
+const loop = main.querySelector("#fretLoop");
+if (loop) loop.onclick = () => { fretTool.loop = !fretTool.loop; fretPlay.loop = fretTool.loop; loop.classList.toggle("selected", fretTool.loop); loop.setAttribute("aria-pressed", fretTool.loop); };
+const play = main.querySelector("#fretPlayBtn");
+if (play) play.onclick = () => { if (fretPlay.on) fretStop(); else fretStart(); };
+main.querySelectorAll("#fretBoard .fbs-n").forEach(g => g.onclick = () => {
+if (fretPlay.on) return;
+toolsStopAudio();
+synthNote(Number(g.dataset.m), getAudioCtx().currentTime + 0.02, 1.4, { inst: "guitar", vol: 0.3 });
+g.classList.add("hot"); setTimeout(() => g.classList.remove("hot"), 350);
+});
+if (demoMode === "view") holdBind(main.querySelector("#fretHold"), () => chordRelease(["b:on"], "o estudo do braço"));
 }
 
 // ---------- Treino de ouvido ----------
