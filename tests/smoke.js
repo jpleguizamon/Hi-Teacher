@@ -6,6 +6,8 @@
 //   3. planos: teste grátis, fim do teste, limite de alunos e a tela Assinaturas;
 //   4. a versão em inglês (8.42): login em inglês e todas as páginas abrindo sem erro;
 //   5. o modo claro (8.48): escuro é o padrão, o claro liga na hora e as páginas abrem sem erro.
+//   e, com dia e hora fixos (8.93), os caminhos do dia a dia: cadastrar aluno, receber mensalidade
+//   com desconto ou multa e juros, e falta avisada com reposição marcada.
 // Se algo der errado, sai com erro e a publicação não acontece.
 const http = require("http"), fs = require("fs"), path = require("path");
 const { chromium } = require("playwright");
@@ -47,6 +49,28 @@ async function page(browser, url, { session = false, seed = true } = {}) {
   await p.waitForTimeout(2000);
   return { p, errs };
 }
+// Fluxos de ponta a ponta (8.93): app aberto num dia e hora fixos, com os alunos do próprio teste.
+const FLOW_STUDENT = (o = {}) => ({ id: 1, name: "Ana Souza", instrument: "Violão", days: [3], time: "14:00", entry: "2026-01-10", active: true, value: 150, dueDay: 10, lessons: [], phone: "31999990000", ...o });
+async function flowPage(browser, url, { now, students = [], settings = {} }) {
+  const p = await browser.newPage({ viewport: { width: 390, height: 844 }, locale: "pt-BR", timezoneId: "America/Sao_Paulo" });
+  const errs = [];
+  p.on("pageerror", e => errs.push(String(e.stack || e).slice(0, 300)));
+  p.on("dialog", d => d.accept());
+  await p.clock.setFixedTime(new Date(now));
+  await p.route(/googleapis|gstatic|firebase|supabase\.co/, r => r.abort());
+  await p.route(/cdn\.jsdelivr\.net\/npm\/@supabase/, r => r.fulfill({ status: 200, contentType: "application/javascript", body: fakeSupabase(false) }));
+  await p.addInitScript(([st, cfg]) => {
+    if (sessionStorage.getItem("seeded")) return; sessionStorage.setItem("seeded", "1");
+    localStorage.clear();
+    localStorage.setItem("jp_students_v5", JSON.stringify(st));
+    localStorage.setItem("jp_settings_v1", JSON.stringify(cfg));
+  }, [students, { paymentsSince: "2026-10", profile: { name: "Prof", fullName: "Prof Teste" }, location: { city: "Belo Horizonte", state: "MG" }, onboarded: true, instruments: ["Violão", "Piano"], planTrialSeen: true, ...settings }]);
+  await p.goto(url);
+  await p.waitForTimeout(2000);
+  await p.evaluate(() => { hideAuthGate(); openPage("home"); });
+  return { p, errs };
+}
+const flowStored = p => p.evaluate(() => JSON.parse(localStorage.getItem("jp_students_v5") || "[]"));
 (async () => {
   await new Promise(r => server.listen(0, r));
   const base = `http://localhost:${server.address().port}/index.html`;
@@ -259,6 +283,67 @@ async function page(browser, url, { session = false, seed = true } = {}) {
       check(r.board && r.ex && r.play && r.stop, "8.92: braço, exercícios e tocar");
       check(r.hidden && r.shown, "8.92: aluno só vê o estudo do braço liberado");
       check(!errs.length, "8.92: nenhum erro" + (errs.length ? " → " + errs[0] : ""));
+      await p.close(); }
+    // 2h. 8.93: cadastrar aluno pela tela e ele continuar lá depois de recarregar
+    { const { p, errs } = await flowPage(browser, base, { now: "2026-10-21T10:00:00-03:00" });
+      await p.evaluate(() => openPage("students"));
+      await p.click("#addStudentBtn");
+      const form = p.locator("#modalBg");
+      await form.locator("#fName").fill("Bruno Teste");
+      await form.getByRole("button", { name: "Qua", exact: true }).click();
+      await form.locator("#fTime").fill("16:00");
+      await form.locator("#saveBtn").click();
+      await p.waitForTimeout(400);
+      const closed = !(await form.evaluate(el => el.classList.contains("show")));
+      const listed = await p.locator("#studentsPage").getByText("Bruno Teste").first().isVisible().catch(() => false);
+      const saved = (await flowStored(p)).find(s => s.name === "Bruno Teste");
+      await p.reload(); await p.waitForTimeout(1500);
+      const kept = (await flowStored(p)).some(s => s.name === "Bruno Teste");
+      check(closed && listed && saved && saved.days.join() === "3" && saved.time === "16:00" && saved.active && kept, "8.93: cadastrar aluno pela tela e ele fica salvo");
+      check(!errs.length, "8.93 cadastro: nenhum erro" + (errs.length ? " → " + errs[0] : ""));
+      await p.close(); }
+    // 2i. 8.93: mensalidade com desconto (antes do dia) e com multa e juros (depois do vencimento)
+    for (const c of [
+      { name: "paga no dia 03 sai com desconto", now: "2026-10-03T10:00:00-03:00", value: "R$ 140", tag: "com desconto", adj: -10 },
+      { name: "paga 11 dias atrasada sai com multa e juros", now: "2026-10-21T10:00:00-03:00", value: "R$ 153,55", tag: "com multa e juros", adj: 3.55 },
+    ]) {
+      const { p, errs } = await flowPage(browser, base, { now: c.now, students: [FLOW_STUDENT()], settings: { payRules: { disc: 10, discType: "value", discDay: 5, fine: 2, interest: 1 } } });
+      const mark = '[aria-label^="Marcar mensalidade de Ana Souza"]', btn = p.locator("#pendingPaymentsBox " + mark);
+      const row = p.locator("#pendingPaymentsBox .goal-row").filter({ has: p.locator(mark) });
+      const text = await row.textContent().catch(() => "");
+      await btn.click().catch(() => {});
+      // Com desconto ou multa, o app pergunta o dia do pagamento (já vem hoje).
+      const asked = await p.locator("#mpDay").inputValue().catch(() => "");
+      await p.click("#quickLessonSave").catch(() => {});
+      await p.waitForTimeout(300);
+      const gone = await btn.count() === 0;
+      const [s] = await flowStored(p);
+      check(text.includes(c.value) && text.includes(c.tag) && asked === c.now.slice(0, 10) && gone && (s.paidMonths || []).includes("2026-10") && s.payAdj && s.payAdj["2026-10"] === c.adj, `8.93: mensalidade ${c.name}` + (text.includes(c.value) ? "" : ` (tela: ${text.replace(/\s+/g, " ").slice(0, 80)})`));
+      check(!errs.length, "8.93 mensalidade: nenhum erro" + (errs.length ? " → " + errs[0] : ""));
+      await p.close();
+    }
+    // 2j. 8.93: aluno faltou e avisou; o professor já marca a reposição pela janela de avaliação
+    { const { p, errs } = await flowPage(browser, base, { now: "2026-10-21T15:30:00-03:00", students: [FLOW_STUDENT()] });
+      const popup = p.locator("#evalPopupModal");
+      await popup.locator("#evalPopupTitle", { hasText: "Avaliar aula das 14:00" }).waitFor({ timeout: 5000 }).catch(() => {});
+      const opened = await popup.evaluate(el => el.classList.contains("show"));
+      await popup.getByRole("button", { name: "Não teve aula" }).click();
+      const picker = p.locator(".reason-picker");
+      await picker.getByRole("button", { name: "Aluno faltou e avisou" }).click();
+      await picker.getByRole("button", { name: "Sim, repor" }).click();
+      await picker.locator(".mk-date").fill("2026-10-23");
+      await picker.locator(".mk-time").fill("16:00");
+      await picker.getByRole("button", { name: "Confirmar data" }).click();
+      await popup.locator("#evalPopupSave").click();
+      await p.waitForTimeout(500);
+      const closed = !(await popup.evaluate(el => el.classList.contains("show")));
+      const [s] = await flowStored(p);
+      const rec = (s.lessons || []).find(l => l.date === "21/10/2026") || {};
+      const mk = (s.makeups || []).find(m => m.id === rec.makeupCreated) || {};
+      const home = await p.locator("#nextDays").textContent().catch(() => "");
+      check(opened && closed && rec.status === "noclass" && rec.reason === "absent_notice", "8.93: falta avisada fica anotada");
+      check(mk.status === "scheduled" && mk.date === "2026-10-23" && mk.time === "16:00" && home.includes("23 de outubro"), "8.93: a reposição fica marcada e aparece no Início");
+      check(!errs.length, "8.93 falta: nenhum erro" + (errs.length ? " → " + errs[0] : ""));
       await p.close(); }
     // 3. Planos
     { const { p, errs } = await page(browser, base);
