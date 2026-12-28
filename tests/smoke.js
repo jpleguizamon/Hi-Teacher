@@ -284,6 +284,19 @@ const flowStored = p => p.evaluate(() => JSON.parse(localStorage.getItem("jp_stu
       check(r.hidden && r.shown, "8.92: aluno só vê o estudo do braço liberado");
       check(!errs.length, "8.92: nenhum erro" + (errs.length ? " → " + errs[0] : ""));
       await p.close(); }
+    // 2g2. 8.93: leitor de tela (campos com o nome do rótulo, ajuda e setas com nome)
+    { const { p, errs } = await page(browser, base);
+      await p.evaluate(() => { hideAuthGate(); openEdit(1); });
+      await p.waitForTimeout(300);
+      const r = await p.evaluate(() => {
+        const f = document.getElementById("fName"), lb = document.getElementById(f.getAttribute("aria-labelledby") || "-");
+        const help = document.querySelector("button.help-icon");
+        const prev = document.getElementById("agendaPrevBtn");
+        return { field: !!lb && lb.textContent.trim() === "Nome do aluno", help: help && help.getAttribute("aria-label") === "Ajuda", prev: prev && prev.getAttribute("aria-label") === "Anterior" };
+      });
+      check(r.field && r.help && r.prev, "8.93: leitor de tela lê o nome dos campos e botões");
+      check(!errs.length, "8.93 leitor de tela: nenhum erro" + (errs.length ? " → " + errs[0] : ""));
+      await p.close(); }
     // 2h. 8.93: cadastrar aluno pela tela e ele continuar lá depois de recarregar
     { const { p, errs } = await flowPage(browser, base, { now: "2026-10-21T10:00:00-03:00" });
       await p.evaluate(() => openPage("students"));

@@ -9,7 +9,7 @@
 //  - Notificações (8.14): mostra o que a função send-push mandou e, ao tocar, abre (ou traz pra
 //    frente) o app já na página certa (?p=inicio | aulas | avisos | financeiro).
 const VERSION = new URL(self.location.href).searchParams.get("v") || "dev";
-const SW_REV = "8.92";   // sobe junto com o APP_VERSION quando o próprio service worker muda
+const SW_REV = "8.93";   // sobe junto com o APP_VERSION quando o próprio service worker muda
 const CACHE = `hi-teacher-${SW_REV}-${VERSION}`;
 const CORE = ["./", "./index.html", "./privacidade.html", "./privacy.html", "./i18n/en.js", "./manifest.webmanifest", "./icons/icon-192.png", "./icons/logo-text-light.png", "./icons/icon-512.png", "./icons/icon-maskable-512.png", "./icons/apple-touch-icon.png", "./icons/favicon-32.png", "./icons/logo-text.png", "./fonts/poppins-500.woff2", "./fonts/poppins-600.woff2", "./fonts/poppins-700.woff2"];
 const LIB_HOSTS = /(^|\.)(cdn\.jsdelivr\.net|cdn\.sheetjs\.com|unpkg\.com|tessdata\.projectnaptha\.com)$/;
@@ -24,12 +24,12 @@ self.addEventListener("activate", e => {
 });
 // Novidades desta versão (8.84): o app mostra no aviso "Nova versão". Trocar a cada versão.
 const NEWS = [
-  "Acordes e escalas (violão e guitarra): novo \"Estudo do braço\", com as 5 formas da escala no braço, graus ou notas, exercícios que tocam acendendo as notas e a partitura junto",
-  "Os alunos só veem o Estudo do braço depois que o professor libera no \"Ver como\""
+  "Quem usa leitor de tela no celular (TalkBack ou VoiceOver) agora ouve o nome de cada campo e dos botões de ajuda e de setas",
+  "Antes de cada versão nova ir para o ar, o app confere sozinho o cadastro de aluno, a mensalidade com desconto ou multa e a falta com reposição"
 ];
 const NEWS_EN = [
-  "Chords and scales (guitar): new \"Fretboard study\", with the 5 scale shapes on the neck, degrees or note names, and exercises that play while the notes light up, with the staff alongside",
-  "Students only see the Fretboard study after the teacher unlocks it in \"View as\""
+  "Screen reader users (TalkBack or VoiceOver) now hear the name of every field and of the help and arrow buttons",
+  "Before each new version goes live, the app now checks adding a student, a monthly fee with discount or late fee, and an absence with a make-up lesson"
 ];
 self.addEventListener("message", e => {
   const d = e.data || {};

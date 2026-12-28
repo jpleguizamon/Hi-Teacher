@@ -4274,7 +4274,7 @@ const supabaseClient = (typeof supabase !== "undefined" && SUPABASE_CONFIGURED)
 // Todas as chaves do localStorage que guardam dados do app (as mesmas sincronizadas na nuvem).
 const CLOUD_SYNC_KEYS = ["jp_students_v5","jp_settings_v1","jp_earnings_v3","jp_student_counts_v1","jp_agenda_events_v1","jp_feedback_v1","jp_lesson_plans_v5","jp_goals_v1"];
 // Constantes usadas já na primeira renderização (ficam aqui em cima por causa da ordem de carga).
-const APP_VERSION = "8.92";
+const APP_VERSION = "8.93";
 // Idioma (8.42): troca entre português e inglês e recarrega. Fica guardado neste aparelho.
 function langSwitchLabel(){ return APP_LANG === "en" ? "🌐 Mudar para português" : "🌐 Switch to English"; }
 function langSwitch(){
@@ -4526,6 +4526,43 @@ if (layerState.raf) return;
 if (!list.some(m => m.target.classList && (m.target.classList.contains("modal-bg") || m.target.classList.contains("sidebar")))) return;
 layerState.raf = requestAnimationFrame(layerSync);
 }).observe(document.body, { subtree: true, attributes: true, attributeFilter: ["class", "style"] });
+});
+
+// ---------- Leitor de tela (8.93) ----------
+// Dá nome aos campos e botões para quem usa leitor de tela (TalkBack, VoiceOver), sem mudar nada na
+// tela. Campo dentro de ".field"/".toggle-field" é lido com o texto do rótulo ao lado (aria-labelledby:
+// aponta para o texto que está na tela, então a versão em inglês vale junto). Botão "?" de ajuda vira
+// "Ajuda"; setas ‹ › e ✕ sem nome viram "Anterior", "Próximo" e "Fechar". Roda de novo a cada mudança na tela.
+let a11yN = 0, a11yQueued = false;
+const A11Y_SYM = { "‹": ["Anterior", "Previous"], "›": ["Próximo", "Next"], "✕": ["Fechar", "Close"], "×": ["Fechar", "Close"] };
+const A11Y_CTRL = "input:not([type=hidden]):not([type=button]):not([type=submit]), select, textarea";
+function a11yNamed(el){
+if (el.getAttribute("aria-label") || el.getAttribute("aria-labelledby") || el.title) return true;
+if (el.id && document.querySelector(`label[for="${CSS.escape(el.id)}"]`)) return true;
+const wrap = el.closest("label");
+return !!(wrap && wrap.textContent.trim());
+}
+function a11yFix(root){
+const en = window.APP_LANG === "en";
+root.querySelectorAll(A11Y_CTRL).forEach(c => {
+if (a11yNamed(c)) return;
+const f = c.closest(".field, .toggle-field, .bpm-row");
+const lbl = f && [...f.children].find(x => x.tagName === "LABEL" && !x.classList.contains("switch") && !x.querySelector(A11Y_CTRL) && x.textContent.trim());
+if (!lbl) return;
+if (!lbl.id) lbl.id = "a11yL" + (++a11yN);
+c.setAttribute("aria-labelledby", lbl.id);
+});
+root.querySelectorAll("button.help-icon:not([aria-label])").forEach(b => b.setAttribute("aria-label", en ? "Help" : "Ajuda"));
+root.querySelectorAll("button:not([aria-label]):not([title])").forEach(b => { const n = A11Y_SYM[b.textContent.trim()]; if (n) b.setAttribute("aria-label", n[en ? 1 : 0]); });
+}
+function a11yQueue(){
+if (a11yQueued) return;
+a11yQueued = true;
+requestAnimationFrame(() => { a11yQueued = false; try { a11yFix(document.body); } catch(e) {} });
+}
+document.addEventListener("DOMContentLoaded", () => {
+try { a11yFix(document.body); } catch(e) {}
+if (window.MutationObserver) new MutationObserver(a11yQueue).observe(document.body, { childList: true, subtree: true });
 });
 
 // ---------- Tocar fora de uma janela fecha (8.28) ----------
@@ -16127,7 +16164,7 @@ box.innerHTML = `<div class="settings-group-label" style="margin-top:1.5rem">Gas
 <div class="settings-card exp-card">
 <div class="school-lines exp-lines"><span>Recebido no mês <b>R$ ${moneyText(r)}</b></span><span>Gastos do mês <b>− R$ ${moneyText(g)}</b></span><span>Lucro <b style="color:${profit >= 0 ? "var(--green)" : "var(--danger)"}">${money(profit)}</b></span></div>
 ${teacherExpensesFor(cur).map(e => `<div class="ann-row"><div class="ann-row-main"><div class="ann-row-title">${escapeHtml(e.name)}</div><div class="ann-row-meta">R$ ${moneyText(e.value)} · ${e.kind === "once" ? "só neste mês" : "todo mês"}</div></div><button type="button" class="btn-link-inline" data-texp-del="${escapeHtml(e.id)}">${e.kind === "once" || e.from === cur ? "Apagar" : "Parar"}</button></div>`).join("")}
-<div class="school-exp-form exp-form"><input type="text" id="texpName" class="inline-input" placeholder="Ex.: Aluguel da sala" maxlength="60"><input type="number" id="texpVal" class="inline-input" placeholder="R$" min="0" step="0.01" inputmode="decimal"><select id="texpKind" class="inline-input"><option value="once">Só neste mês</option><option value="monthly">Todo mês</option></select><button type="button" class="save" id="texpAdd">Adicionar gasto</button></div>
+<div class="school-exp-form exp-form"><input type="text" id="texpName" class="inline-input" placeholder="Ex.: Aluguel da sala" maxlength="60" aria-label="Nome da despesa"><input type="number" id="texpVal" class="inline-input" placeholder="R$" min="0" step="0.01" inputmode="decimal" aria-label="Valor da despesa (R$)"><select id="texpKind" class="inline-input" aria-label="Quando a despesa se repete"><option value="once">Só neste mês</option><option value="monthly">Todo mês</option></select><button type="button" class="save" id="texpAdd">Adicionar gasto</button></div>
 <div class="field-hint exp-hint">Recebido = mensalidades e aulas marcadas como pagas neste mês. Gasto de "todo mês" (aluguel, internet) entra sozinho nos próximos meses até você parar.</div>
 </div>
 ${hist.length ? `<div class="settings-group-label">Meses anteriores</div><div class="tax-list">${hist.map(x => `<div class="rz-row"><span>${monthLongLabel(x.k).replace(/^./, c => c.toUpperCase())}<small>Recebido R$ ${moneyText(x.r)} · gastos R$ ${moneyText(x.g)}</small></span><span>${money(x.r - x.g)}</span></div>`).join("")}</div>` : ""}`;

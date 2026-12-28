@@ -540,6 +540,11 @@ Versão do app 8.46; o arquivo do servidor desta rodada é `supabase/schema-v8.4
 - As linhas "Meu plano", "Indique um professor" e "Assinaturas" (só do dono do app) estavam parando dentro da pasta Dados e backup, porque não estavam na lista de nenhuma pasta de Configurações. Agora ficam em **Conta**. Linha nova em Configurações: pôr o id dela na lista `rows` de uma pasta em `SETTINGS_FOLDERS`, senão ela cai em Dados e backup.
 - Dono do app = linha em `app_admins` com o e-mail com que ele entra (não é só o do arquivo SQL). Para incluir: `insert into public.app_admins (user_id) select id from auth.users where lower(email)=lower('EMAIL') on conflict do nothing;`
 
+## Leitor de tela (8.93)
+- Item 33 da lista de prioridades (metade "nomes nos campos"), feito na rodada automática de melhorias. Nada muda na tela.
+- `a11yFix` roda ao abrir e a cada mudança na tela (`MutationObserver` + `requestAnimationFrame`): campo sem nome dentro de `.field`, `.toggle-field` ou `.bpm-row` ganha `aria-labelledby` apontando para o `<label>` ao lado (o texto da tela, então o inglês vale junto); `button.help-icon` vira "Ajuda"/"Help"; botão só com ‹ › ✕ × e sem nome vira Anterior/Próximo/Fechar.
+- Campo novo fora desses blocos, ou botão só com ícone, precisa de `aria-label` (com entrada no dicionário de inglês).
+
 ## Estudo do braço (8.92)
 - Pedido do Jp (vídeo de estudo do braço com formas CAGED, graus e notas acendendo). Fica em **Acordes e escalas**, terceiro botão "Estudo do braço", só com instrumento violão/guitarra e afinação normal (outra afinação mostra um aviso e usa a normal).
 - **Escalas**: maior, menor natural, pentatônica maior, pentatônica menor e blues (`FRET_SCALES`), em todos os tons. Grafia com uma letra por nota (`fretSpell`: troca para o nome com bemol quando o sustenido daria dobrado, ex.: A# maior vira Bb).

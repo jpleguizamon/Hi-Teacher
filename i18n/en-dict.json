@@ -4625,5 +4625,20 @@
 "Mais devagar": "Slower",
 "Mais rápido": "Faster",
 "Repetir": "Repeat",
-"o estudo do braço": "the fretboard study"
+"o estudo do braço": "the fretboard study",
+"a11yL{0}": null,
+"Previous": null,
+"Next": null,
+"Close": null,
+"Help": null,
+"input:not([type=hidden]):not([type=button]):not([type=submit]), select, textarea": null,
+"label[for=\"{0}\"]": null,
+".field, .toggle-field, .bpm-row": null,
+"Anterior": "Previous",
+"Próximo": "Next",
+"Nome da despesa": "Expense name",
+"Valor da despesa (R$)": "Expense amount (R$)",
+"Quando a despesa se repete": "How often the expense repeats",
+"Seu teste grátis termina em {0}.": "Your free trial ends in {0}.",
+"Para cadastrar mais, escolha um plano maior.": "To add more, choose a bigger plan."
 }
