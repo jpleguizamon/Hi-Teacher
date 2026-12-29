@@ -731,6 +731,7 @@ button.nav-sec-label .chevron { order: 2; font-size: 0.6875rem; color: var(--mut
 .rank-row:last-of-type{border-bottom:0}
 .rank-row.me{color:var(--accent);font-weight:750}
 .rank-pos{width:2rem;color:var(--muted);font-variant-numeric:tabular-nums}
+.rank-cmp{margin-top:0.25rem}
 .rank-row.me .rank-pos{color:var(--accent)}
 .rank-name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .rank-min{font-variant-numeric:tabular-nums}
@@ -4274,7 +4275,7 @@ const supabaseClient = (typeof supabase !== "undefined" && SUPABASE_CONFIGURED)
 // Todas as chaves do localStorage que guardam dados do app (as mesmas sincronizadas na nuvem).
 const CLOUD_SYNC_KEYS = ["jp_students_v5","jp_settings_v1","jp_earnings_v3","jp_student_counts_v1","jp_agenda_events_v1","jp_feedback_v1","jp_lesson_plans_v5","jp_goals_v1"];
 // Constantes usadas já na primeira renderização (ficam aqui em cima por causa da ordem de carga).
-const APP_VERSION = "8.93";
+const APP_VERSION = "8.94";
 // Idioma (8.42): troca entre português e inglês e recarrega. Fica guardado neste aparelho.
 function langSwitchLabel(){ return APP_LANG === "en" ? "🌐 Mudar para português" : "🌐 Switch to English"; }
 function langSwitch(){
@@ -6834,6 +6835,8 @@ return `<div class="settings-group-label">Perfil</div><details class="settings-c
 <div class="actions"><button class="cancel" id="stuChangeCancel">Cancelar</button><button class="save" id="stuChangeSend">Enviar pedido</button></div></div>
 ${changes.length ? `<div class="stu-sub-list">${changes.map(r => `<div class="stu-muted">Pedido de ${formatDateShort(r.created_at.slice(0,10)).slice(0,5)}: ${r.status === "pending" ? "aguardando o professor" : r.status === "accepted" ? "aplicado" : "não aceito"}${r.response ? ` · "${escapeHtml(r.response)}"` : ""}</div>`).join("")}</div>` : ""}</div></details>`
 + stuCard("Preferências", `<div class="toggle-field"><label>Modo criança (botões maiores e figurinhas)</label><label class="switch"><input type="checkbox" id="stuKid" ${stuKidMode() ? "checked" : ""}><span class="switch-slider"></span></label></div>
+${content.ranking ? `<div class="toggle-field"><label>Ver o ranking da semana</label><label class="switch"><input type="checkbox" id="stuRankSee" ${stuRankSee() ? "checked" : ""}><span class="switch-slider"></span></label></div>
+<div class="toggle-field"><label>Meu nome aparece no ranking dos colegas</label><label class="switch"><input type="checkbox" id="stuRankName" ${rankPrefs().hide ? "" : "checked"}><span class="switch-slider"></span></label></div>` : ""}
 <button type="button" class="btn-historico" id="stuLang" data-no-tr style="width:100%;margin-top:0.75rem">${langSwitchLabel()}</button>
 <button type="button" class="btn-historico" id="stuTheme" data-theme-open style="width:100%;margin-top:0.75rem">Aparência: ${themeLabel(window.APP_THEME_PREF)}</button>
 ${pwaCanInstall() ? `<button type="button" class="btn-historico" id="stuInstall" style="width:100%;margin-top:0.75rem">Instalar o app</button>` : ""}`)
@@ -6958,6 +6961,10 @@ if (await stuSendRequest("change_data", { changes: f === "other" ? {} : { [f]: v
 }
 const kid = main.querySelector("#stuKid");
 if (kid) kid.onchange = () => { if (demoMode) stuCur._kid = kid.checked; else { const all = tbRead(KID_KEY, {}); if (kid.checked) all[ptKey()] = true; else delete all[ptKey()]; tbWrite(KID_KEY, all); } document.body.classList.toggle("kid-mode", kid.checked); if (kid.checked) kidReward("Modo criança ligado!"); };
+// 8.94: ranking da semana (ver ou não; nome para os colegas). Fica no caderno do aluno.
+const rankSet = (k, v, el) => { const p = { ...rankPrefs() }; delete p.u; p[k] = v; if (!jSet("prefs", "rank", p)) el.checked = !el.checked; };
+const rSee = main.querySelector("#stuRankSee"); if (rSee) rSee.onchange = () => rankSet("see", rSee.checked, rSee);
+const rName = main.querySelector("#stuRankName"); if (rName) rName.onchange = () => rankSet("hide", !rName.checked, rName);
 const lng = main.querySelector("#stuLang"); if (lng) lng.onclick = langSwitch;
 const thm = main.querySelector("#stuTheme"); if (thm) thm.onclick = themeOpen;
 const inst = main.querySelector("#stuInstall");
@@ -10747,7 +10754,7 @@ const mStart = new Date(); mStart.setDate(1); mStart.setHours(0,0,0,0);
 const month = practiceIn(d, mStart.getTime(), now + 1), wk = practiceIn(d, weekStartOf(new Date()).getTime(), now + 1);
 return stuCard("Esta semana e este mês", `<div class="stat-row"><div><b>${wk.days}</b><span>dia${wk.days === 1 ? "" : "s"} nesta semana</span></div><div><b>${streak}</b><span>dia${streak === 1 ? "" : "s"} seguidos</span></div><div><b>${minText(month.min)}</b><span>neste mês</span></div></div>
 <div class="stu-muted prog-total">${minText(total)} de prática no total</div>`)
-+ stuRankingHTML(wk.min)
++ stuRankingHTML(d)
 + stuCard("Minutos por semana", weeklyBarsSVG(d))
 // 8.18: o histórico de prática (antes página própria) fica aqui embaixo.
 + (stuOff().has("pthistory") ? "" : `<div class="settings-group-label">Histórico de prática</div>` + ptHistoryHTML());
@@ -16113,6 +16120,16 @@ stuToast("Contrato aceito. O professor já pode ver.");
 // ===== Ranking de estudo da semana (8.34) =====
 // Opcional (Conteúdo para os alunos). O professor monta com o caderno dos alunos e manda para
 // cada um pelo student_view: primeiro nome + inicial e os minutos desde segunda.
+// 8.94 (mais justo para crianças): conta no máximo 60 min por dia; quem escolheu esconder o nome
+// (caderno: prefs.rank.hide) aparece para os outros como "Colega"; fora dos 10 primeiros o aluno não
+// vê a posição, e sim a comparação com a semana passada; no modo criança começa escondido (prefs.rank.see).
+const RANK_DAY_CAP = 60;
+function rankMinIn(d, from, to){
+const by = {};
+practiceIn(d, from, to).list.forEach(p => { const k = isoOf(new Date(p.at)); by[k] = (by[k] || 0) + (Number(p.min) || 0); });
+return Math.round(Object.values(by).reduce((a, m) => a + Math.min(RANK_DAY_CAP, m), 0));
+}
+function rankPrefs(d){ return jMap(d || journal(), "prefs").rank || {}; }
 let rankMemo = { at: 0, list: [] };
 function weekRankingCached(){ if (Date.now() - rankMemo.at > 5000) rankMemo = { at: Date.now(), list: weekRankingList() }; return rankMemo.list; }
 function weekRankingList(){
@@ -16121,30 +16138,37 @@ const map = studentUuidMap(), from = weekStartOf(new Date()).getTime(), to = fro
 const by = new Map();
 (inbox.journals || []).forEach(r => { const s = map.student(r.student_id); if (s && s.active !== false) by.set(s, journalMerge(by.get(s), r.data)); });
 const out = [];
-by.forEach((d, s) => { const m = practiceIn(d, from, to).min; if (m > 0) out.push({ s, m }); });
+by.forEach((d, s) => { const m = rankMinIn(d, from, to); if (m > 0) out.push({ s, m, hide: !!rankPrefs(d).hide }); });
 return out.sort((a, b) => b.m - a.m || a.s.name.localeCompare(b.s.name));
 }
 function rankName(s){ const p = String(s.name || "").trim().split(/\s+/); return p.length > 1 ? `${p[0]} ${p[p.length - 1].charAt(0)}.` : p[0] || ""; }
 function rankInfoFor(s, list){
-const top = list.slice(0, 10).map(x => ({ n: rankName(x.s), m: x.m, ...(x.s === s ? { me: true } : {}) }));
+const top = list.slice(0, 10).map(x => ({ n: x.hide && x.s !== s ? "Colega" : rankName(x.s), m: x.m, ...(x.s === s ? { me: true } : {}) }));
 const i = list.findIndex(x => x.s === s);
 if (i >= 10) top.push({ n: rankName(s), m: list[i].m, me: true, pos: i + 1 });
 return { w: isoOf(weekStartOf(new Date())), list: top };
 }
-function stuRankingHTML(wkMin){
-if (!stuContent().ranking) return "";
+function stuRankSee(){ const p = rankPrefs(); return p.see === undefined ? !stuKidMode() : !!p.see; }
+function stuRankingHTML(d){
+if (!stuContent().ranking || !stuRankSee()) return "";
+const now = Date.now(), from = weekStartOf(new Date()).getTime(), wkMin = rankMinIn(d, from, now + 1);
 const r = (stuCur.view || {}).rank;
 const week = isoOf(weekStartOf(new Date()));
 let list = r && r.w === week && Array.isArray(r.list) ? r.list.map(x => ({ ...x })) : [];
 // Os meus minutos daqui do aparelho são os mais novos.
 const me = list.find(x => x.me);
 if (me) me.m = Math.max(Number(me.m) || 0, wkMin);
-else if (wkMin > 0) list.push({ n: "Você", m: wkMin, me: true });
+else if (wkMin > 0) list.push({ n: "Você", m: wkMin, me: true, ...(list.length >= 10 ? { pos: 11 } : {}) });
 const pinned = list.find(x => x.pos);
 list = list.filter(x => !x.pos).sort((a, b) => b.m - a.m);
-if (pinned && !list.includes(pinned)) list.push(pinned);
-const rows = list.map((x, i) => `<div class="rank-row${x.me ? " me" : ""}"><span class="rank-pos">${x.pos || i + 1}º</span><span class="rank-name">${x.me ? "Você" : escapeHtml(x.n)}</span><span class="rank-min">${minText(x.m)}</span></div>`).join("");
-return stuCard("Ranking da semana", (rows || `<div class="stu-empty">Ninguém praticou nesta semana ainda. Comece você!</div>`) + `<div class="stu-muted" style="margin-top:0.5rem">Minutos praticados desde segunda, marcados no app. Atualiza quando o professor abre o app dele.</div>`);
+let rows = list.map((x, i) => `<div class="rank-row${x.me ? " me" : ""}"><span class="rank-pos">${i + 1}º</span><span class="rank-name">${x.me ? "Você" : escapeHtml(x.n)}</span><span class="rank-min">${minText(x.m)}</span></div>`).join("");
+// Fora dos 10 primeiros: sem posição; compara com o mesmo ponto da semana passada.
+if (pinned) {
+const before = rankMinIn(d, from - 7 * 86400000, now - 7 * 86400000 + 1), m = Number(pinned.m) || 0;
+rows += `<div class="rank-row me"><span class="rank-pos"></span><span class="rank-name">Você</span><span class="rank-min">${minText(m)}</span></div>
+<div class="stu-muted rank-cmp">${m > before ? "Você já praticou mais do que até este dia da semana passada. Continue assim!" : m === before ? "Você está igual a este dia da semana passada." : "Um pouco menos do que até este dia da semana passada. Ainda dá tempo!"}</div>`;
+}
+return stuCard("Ranking da semana", (rows || `<div class="stu-empty">Ninguém praticou nesta semana ainda. Comece você!</div>`) + `<div class="stu-muted" style="margin-top:0.5rem">Minutos praticados desde segunda, marcados no app (conta até 1 hora por dia). Atualiza quando o professor abre o app dele.</div>`);
 }
 
 // ===== Gastos do professor (8.35) =====

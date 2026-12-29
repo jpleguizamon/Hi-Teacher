@@ -540,6 +540,12 @@ Versão do app 8.46; o arquivo do servidor desta rodada é `supabase/schema-v8.4
 - As linhas "Meu plano", "Indique um professor" e "Assinaturas" (só do dono do app) estavam parando dentro da pasta Dados e backup, porque não estavam na lista de nenhuma pasta de Configurações. Agora ficam em **Conta**. Linha nova em Configurações: pôr o id dela na lista `rows` de uma pasta em `SETTINGS_FOLDERS`, senão ela cai em Dados e backup.
 - Dono do app = linha em `app_admins` com o e-mail com que ele entra (não é só o do arquivo SQL). Para incluir: `insert into public.app_admins (user_id) select id from auth.users where lower(email)=lower('EMAIL') on conflict do nothing;`
 
+## Ranking da semana mais justo para crianças (8.94)
+- Item 39 (segunda metade) da lista de prioridades, feito na rodada automática de melhorias. Origem: relatório behavioral-nudge.
+- Conta **no máximo 60 minutos por dia** (`RANK_DAY_CAP`, `rankMinIn`), dos dois lados (professor monta a lista, aluno soma os próprios minutos).
+- Fora dos 10 primeiros o aluno **não vê a posição**: aparece "Você" com os minutos e uma frase comparando com o mesmo ponto da semana passada (mais / igual / menos, sempre positiva).
+- Perfil → Preferências (só com o ranking ligado pelo professor): **"Ver o ranking da semana"** (padrão: ligado; no modo criança começa desligado) e **"Meu nome aparece no ranking dos colegas"** (desligado = os outros veem "Colega"). Ficam no caderno do aluno (`prefs.rank` = `{ see, hide }`), então valem em qualquer aparelho e o professor lê o `hide` ao montar a lista. Nada muda no servidor.
+
 ## Leitor de tela (8.93)
 - Item 33 da lista de prioridades (metade "nomes nos campos"), feito na rodada automática de melhorias. Nada muda na tela.
 - `a11yFix` roda ao abrir e a cada mudança na tela (`MutationObserver` + `requestAnimationFrame`): campo sem nome dentro de `.field`, `.toggle-field` ou `.bpm-row` ganha `aria-labelledby` apontando para o `<label>` ao lado (o texto da tela, então o inglês vale junto); `button.help-icon` vira "Ajuda"/"Help"; botão só com ‹ › ✕ × e sem nome vira Anterior/Próximo/Fechar.

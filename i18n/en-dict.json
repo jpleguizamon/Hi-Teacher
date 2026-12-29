@@ -4640,5 +4640,12 @@
 "Valor da despesa (R$)": "Expense amount (R$)",
 "Quando a despesa se repete": "How often the expense repeats",
 "Seu teste grátis termina em {0}.": "Your free trial ends in {0}.",
-"Para cadastrar mais, escolha um plano maior.": "To add more, choose a bigger plan."
+"Para cadastrar mais, escolha um plano maior.": "To add more, choose a bigger plan.",
+"Ver o ranking da semana": "Show the weekly ranking",
+"Meu nome aparece no ranking dos colegas": "Show my name in classmates' ranking",
+"Colega": "Classmate",
+"Você já praticou mais do que até este dia da semana passada. Continue assim!": "You've already practiced more than by this day last week. Keep it up!",
+"Você está igual a este dia da semana passada.": "You're even with this day last week.",
+"Um pouco menos do que até este dia da semana passada. Ainda dá tempo!": "A little less than by this day last week. There's still time!",
+"Minutos praticados desde segunda, marcados no app (conta até 1 hora por dia). Atualiza quando o professor abre o app dele.": "Minutes practiced since Monday, logged in the app (up to 1 hour counts per day). Updates when your teacher opens their app."
 }

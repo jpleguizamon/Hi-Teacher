@@ -358,6 +358,37 @@ const flowStored = p => p.evaluate(() => JSON.parse(localStorage.getItem("jp_stu
       check(mk.status === "scheduled" && mk.date === "2026-10-23" && mk.time === "16:00" && home.includes("23 de outubro"), "8.93: a reposição fica marcada e aparece no Início");
       check(!errs.length, "8.93 falta: nenhum erro" + (errs.length ? " → " + errs[0] : ""));
       await p.close(); }
+    // 2k. 8.94: ranking da semana mais justo (até 60 min por dia, nome escondido, sem posição fora dos 10, modo criança)
+    { const { p, errs } = await flowPage(browser, base, { now: "2026-10-21T10:00:00-03:00", students: [FLOW_STUDENT()] });
+      const r = await p.evaluate(() => {
+        const out = {};
+        const day = (iso, min, id) => ({ id, at: `${iso}T12:00:00.000Z`, min, u: 1 });
+        out.cap = rankMinIn({ practice: [day("2026-10-20", 100, "a"), day("2026-10-20", 50, "b"), day("2026-10-21", 20, "c")] }, 0, Date.now() + 864e5) === 80;
+        const a = { name: "Ana Souza" }, b = { name: "Bia Lima" };
+        const info = rankInfoFor(b, [{ s: a, m: 90, hide: true }, { s: b, m: 40 }]);
+        out.hide = info.list[0].n === "Colega" && rankInfoFor(a, [{ s: a, m: 90, hide: true }]).list[0].n === "Ana S.";
+        startDemo();
+        stuCur.tp = { ...(stuCur.tp || {}), settings: { ...((stuCur.tp || {}).settings || {}), content: { ...(((stuCur.tp || {}).settings || {}).content || {}), ranking: true } } };
+        const list = Array.from({ length: 10 }, (_, i) => ({ n: "Colega " + i, m: 500 - i }));
+        list.push({ n: "Eu", m: 5, me: true, pos: 23 });
+        stuCur.view = { ...(stuCur.view || {}), rank: { w: isoOf(weekStartOf(new Date())), list } };
+        journalUpdate(d => { d.practice = [{ id: "p1", at: new Date().toISOString(), min: 5, u: 1 }]; });
+        stuCur._kid = false;
+        const html = stuRankingHTML(journal());
+        out.noPos = html.includes("Ranking da semana") && !html.includes("23º") && html.includes("semana passada");
+        stuCur._kid = true;
+        out.kidHidden = stuRankingHTML(journal()) === "";
+        jSet("prefs", "rank", { see: true });
+        out.kidOptIn = stuRankingHTML(journal()).includes("Ranking da semana");
+        stuOpenPage("profile");
+        out.toggles = !!document.getElementById("stuRankSee") && !!document.getElementById("stuRankName");
+        return out;
+      });
+      check(r.cap, "8.94: ranking conta no máximo 60 minutos por dia");
+      check(r.hide, "8.94: nome escondido aparece como Colega para os outros");
+      check(r.noPos && r.kidHidden && r.kidOptIn && r.toggles, "8.94: fora dos 10 sem posição; modo criança começa sem ranking");
+      check(!errs.length, "8.94: nenhum erro" + (errs.length ? " → " + errs[0] : ""));
+      await p.close(); }
     // 3. Planos
     { const { p, errs } = await page(browser, base);
       const today = new Date().toISOString().slice(0, 10);
