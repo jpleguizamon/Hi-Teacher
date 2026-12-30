@@ -389,6 +389,12 @@ const flowStored = p => p.evaluate(() => JSON.parse(localStorage.getItem("jp_stu
       check(r.noPos && r.kidHidden && r.kidOptIn && r.toggles, "8.94: fora dos 10 sem posição; modo criança começa sem ranking");
       check(!errs.length, "8.94: nenhum erro" + (errs.length ? " → " + errs[0] : ""));
       await p.close(); }
+    // 2l. 8.95: no modo claro o valor da mensalidade no Início aparece (antes era ciano claro sobre fundo claro)
+    { const { p, errs } = await flowPage(browser, base, { now: "2026-10-03T10:00:00-03:00", students: [FLOW_STUDENT()] });
+      const c = await p.evaluate(() => { document.documentElement.dataset.theme = "light"; const b = document.querySelector("#pendingPaymentsBox .goal-period-badge"); return b ? getComputedStyle(b).color : ""; });
+      check(c && c !== "rgb(191, 238, 250)", "8.95: valor da mensalidade visível no modo claro" + (c ? "" : " (não achou o valor)"));
+      check(!errs.length, "8.95: nenhum erro" + (errs.length ? " → " + errs[0] : ""));
+      await p.close(); }
     // 3. Planos
     { const { p, errs } = await page(browser, base);
       const today = new Date().toISOString().slice(0, 10);

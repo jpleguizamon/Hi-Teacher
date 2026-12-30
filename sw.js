@@ -9,7 +9,7 @@
 //  - Notificações (8.14): mostra o que a função send-push mandou e, ao tocar, abre (ou traz pra
 //    frente) o app já na página certa (?p=inicio | aulas | avisos | financeiro).
 const VERSION = new URL(self.location.href).searchParams.get("v") || "dev";
-const SW_REV = "8.94";   // sobe junto com o APP_VERSION quando o próprio service worker muda
+const SW_REV = "8.95";   // sobe junto com o APP_VERSION quando o próprio service worker muda
 const CACHE = `hi-teacher-${SW_REV}-${VERSION}`;
 const CORE = ["./", "./index.html", "./privacidade.html", "./privacy.html", "./i18n/en.js", "./manifest.webmanifest", "./icons/icon-192.png", "./icons/logo-text-light.png", "./icons/icon-512.png", "./icons/icon-maskable-512.png", "./icons/apple-touch-icon.png", "./icons/favicon-32.png", "./icons/logo-text.png", "./fonts/poppins-500.woff2", "./fonts/poppins-600.woff2", "./fonts/poppins-700.woff2"];
 const LIB_HOSTS = /(^|\.)(cdn\.jsdelivr\.net|cdn\.sheetjs\.com|unpkg\.com|tessdata\.projectnaptha\.com)$/;
@@ -24,12 +24,12 @@ self.addEventListener("activate", e => {
 });
 // Novidades desta versão (8.84): o app mostra no aviso "Nova versão". Trocar a cada versão.
 const NEWS = [
-  "Ranking da semana mais justo: conta até 1 hora de prática por dia, e quem está fora dos 10 primeiros vê se praticou mais que na semana passada, em vez da posição",
-  "No app do aluno (Perfil → Preferências), dá para esconder o ranking ou o próprio nome; no modo criança o ranking começa escondido"
+  "Modo claro: o valor das mensalidades no Início voltou a aparecer (estava quase invisível)",
+  "Modo claro: \"Média Geral\" nas competências ficou mais fácil de ler"
 ];
 const NEWS_EN = [
-  "Fairer weekly ranking: up to 1 hour of practice counts per day, and students outside the top 10 see whether they practiced more than last week instead of their position",
-  "In the student app (Profile → Preferences), students can hide the ranking or their own name; in kid mode the ranking starts hidden"
+  "Light mode: monthly fee amounts on Home are visible again (they were almost invisible)",
+  "Light mode: \"Overall average\" in the skills chart is easier to read"
 ];
 self.addEventListener("message", e => {
   const d = e.data || {};

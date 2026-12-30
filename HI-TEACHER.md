@@ -525,6 +525,7 @@ Versão do app 8.46; o arquivo do servidor desta rodada é `supabase/schema-v8.4
 - Fundo animado: o mesmo desenho e movimento; no claro o fundo do shader é quase branco (`themeBg()`), com os azuis por cima. A logo em texto tem versão com "hi" escuro (`icons/logo-text-light.png`). A coruja não muda.
 - App Android (versionCode 10, 8.48): a ponte `setTheme` pinta as barras do sistema da mesma cor. Até instalar o app novo, no claro as barras de cima e de baixo ficam escuras.
 - Imagens geradas para compartilhar (resumo do mês, recibo, contrato) não mudam com o tema.
+- 8.95 (rodada automática): o valor da mensalidade no Início ("R$ 150", `.goal-period-badge`) quase sumia no claro, porque a cor estava escrita direto (`#bfeefa`, ciano claro do escuro); no claro agora usa `--accent-2`. "Média Geral" marcada nas competências ficou dourado escuro (`#9A6B00`). Cor nova no CSS: usar variável, nunca cor escrita direto.
 
 ## Funil de matrícula e inadimplência (8.49)
 - **Lista de espera** (Agenda → Lista de espera): cada pessoa ganha o botão "Aula experimental" (dia e horário). Ela aparece na pessoa e entra na Agenda como evento (`id` "wlt-" + id da pessoa). O ✕ agora pergunta o motivo (Desistiu, Sem horário que sirva, Achou caro, Parou de responder, Outro motivo); "Foi engano" tira sem contar.
